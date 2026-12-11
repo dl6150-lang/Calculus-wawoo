@@ -113,6 +113,15 @@ main{padding:24px 0 70px}
 .sol p{margin:0 0 8px}.sol p:last-child{margin:0}
 .show{display:block}
 .empty{text-align:center;color:var(--mut);padding:40px 0}
+.gr{margin:12px 0 4px;max-width:380px}.gr svg{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.gr .ax{stroke:var(--ink);stroke-width:1.3;opacity:.55}.gr .cv{fill:none;stroke:var(--teal);stroke-width:3;stroke-linejoin:round}
+.gr .hl{stroke:var(--red);stroke-width:1.4;stroke-dasharray:5 4}.gr .hlt{fill:var(--red);font-size:12px}
+.gr .pt{fill:var(--card);stroke:var(--ink);stroke-width:2}.gr .ptt{fill:var(--ink);font-size:12px}
+.gr text{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.gr figcaption{font-size:13px;color:var(--mut);margin-top:4px}
+.tbl{border-collapse:collapse;margin:10px 0;font-size:15px;background:var(--card)}.tbl th,.tbl td{border:1.5px solid var(--line);padding:6px 12px;text-align:center;min-width:46px;line-height:1.3}
+.tbl th{background:var(--tealbg);font-weight:400}.tbl small{font-size:12px;color:var(--mut)}
+.blank{display:inline-block;width:28px;height:18px;border-bottom:2px dotted var(--mut)}
 .katex{font-size:1.05em}.katex-display{margin:.5em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
 </style>
 
@@ -178,6 +187,15 @@ main{padding:24px 0 70px}
 const R=String.raw;
 const SEC={d4:'4. 평균값 정리',d5:'5. 증가·감소, 극대·극소',d6:'6. 함수의 그래프',d7:'7. 방정식과 부등식에의 활용',d8:'8. 속도와 가속도',d9:'스스로 마무리하기',s1:'1. 부정적분',s2:'2. 부정적분의 계산',s3:'3. 정적분',s4:'4. 넓이',s9:'스스로 마무리하기'};
 const BIG={d:{name:'Ⅱ. 미분',sub:'4~8 중단원 (1~3 중단원 제외)',m:'단원 마무리 문제 01~25번'},s:{name:'Ⅲ. 적분',sub:'5. 속도와 거리 관련 문항 제외',m:'단원 마무리 문제 (속도와 거리 문항 19·20·21·25번 제외)'}};
+/* 풀이용 그래프: G({f,x:[a,b],y:[c,d],h:[[y,'라벨'],..],p:[[x,y,'라벨'],..],v:[[x,'라벨']]}) */
+const G=o=>{const W=320,H=220,[x0,x1]=o.x,[y0,y1]=o.y,X=x=>(x-x0)/(x1-x0)*W,Y=y=>H-(y-y0)/(y1-y0)*H;
+let d='',pen=false;for(let i=0;i<=300;i++){const x=x0+(x1-x0)*i/300,y=o.f(x);if(y<y0-(y1-y0)*.05||y>y1+(y1-y0)*.05){pen=false;continue}d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true}
+const ax=(y0<=0&&y1>=0?`<path d="M0 ${Y(0)}H${W}" class="ax"/>`:'')+(x0<=0&&x1>=0?`<path d="M${X(0)} 0V${H}" class="ax"/>`:'');
+const hs=(o.h||[]).map(([y,l])=>`<path d="M0 ${Y(y)}H${W}" class="hl"/><text x="${W-4}" y="${Y(y)-5}" text-anchor="end" class="hlt">${l}</text>`).join('');
+const vs=(o.v||[]).map(([x,l])=>`<path d="M${X(x)} 0V${H}" class="hl"/><text x="${X(x)+4}" y="14" class="hlt">${l}</text>`).join('');
+const ps=(o.p||[]).map(([x,y,l])=>`<circle cx="${X(x)}" cy="${Y(y)}" r="4.5" class="pt"/><text x="${X(x)+(X(x)>W-70?-8:8)}" y="${Y(y)+(Y(y)<24?16:-8)}" ${X(x)>W-70?'text-anchor="end"':''} class="ptt">${l}</text>`).join('');
+return `<figure class="gr"><svg viewBox="-6 -6 ${W+12} ${H+12}" role="img" aria-label="${o.t||'그래프'}">${ax}${hs}${vs}<path d="${d}" class="cv"/>${ps}</svg>${o.t?`<figcaption>${o.t}</figcaption>`:''}</figure>`};
+const T=(rows)=>`<table class="tbl"><tbody>${rows.map((r,i)=>`<tr>${r.map((c,j)=>j===0?`<th>${c}</th>`:`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 const PD=[
 /* ===== Ⅱ-1. 미분계수 ===== */
 {s:'d1',n:'1',q:R`다음 함수에서 $x$의 값이 $1$에서 $3$까지 변할 때의 평균변화율을 구하시오.<br>⑴ $f(x)=3x^2-1$ &nbsp;&nbsp; ⑵ $f(x)=-2x^2+4x$`,
@@ -289,9 +307,9 @@ a:R`$1\lt k\lt \frac43$`,
 sol:R`<p>방정식 $f'(x)=3x^2-4x+k=0$이 $(-2,1)$에서 서로 다른 두 실근을 가져야 한다.</p><p>① $\frac D4=4-3k>0$ 에서 $k\lt \frac43$ ② 축 $x=\frac23$은 구간 안에 있음 ③ $f'(-2)=20+k>0$ 에서 $k>-20$ ④ $f'(1)=k-1>0$ 에서 $k>1$</p><p>∴ $1\lt k\lt \frac43$</p>`},
 
 /* ===== Ⅱ-6. 함수의 그래프 ===== */
-{s:'d6',n:'1',q:R`함수 $f(x)=2x^3+3x^2+2$의 증가와 감소를 나타낸 표를 완성하고, 함수 $y=f(x)$의 그래프의 개형을 그리시오.`,
-a:R`$x$: $\cdots,\ -1,\ \cdots,\ 0,\ \cdots$ / $f'(x)$: $+,\ 0,\ -,\ 0,\ +$ / $f(x)$: ↗, 극대 $3$, ↘, 극소 $2$, ↗`,
-sol:R`<p>$f'(x)=6x^2+6x=6x(x+1)$ 이므로 $f'(x)=0$ 에서 $x=-1$ 또는 $x=0$</p><p>$f(-1)=-2+3+2=3$ (극댓값), $f(0)=2$ (극솟값)</p><p>그래프는 왼쪽 아래에서 올라와 점 $(-1,3)$에서 극대, 점 $(0,2)$에서 극소(=$y$절편)가 되고 다시 증가하는 삼차함수 모양이다.</p>`},
+{s:'d6',n:'1',q:R`함수 $f(x)=2x^3+3x^2+2$의 증가와 감소를 나타낸 다음 표를 완성하고, 함수 $y=f(x)$의 그래프의 개형을 그리시오.`+T([[R`$x$`,'$\cdots$','$-1$','$\cdots$','<span class="blank"></span>','$\cdots$'],[R`$f'(x)$`,'<span class="blank"></span>','<span class="blank"></span>','$-$','$0$','<span class="blank"></span>'],[R`$f(x)$`,'↗','$3$','<span class="blank"></span>','<span class="blank"></span>','<span class="blank"></span>']]),
+a:T([[R`$x$`,'$\cdots$','$-1$','$\cdots$','$0$','$\cdots$'],[R`$f'(x)$`,'$+$','$0$','$-$','$0$','$+$'],[R`$f(x)$`,'↗','$3$<br><small>극대</small>','↘','$2$<br><small>극소</small>','↗']])+'<p style="margin:6px 0 0">극댓값 $3$ ($x=-1$), 극솟값 $2$ ($x=0$)</p>',
+sol:R`<p>$f'(x)=6x^2+6x=6x(x+1)$ 이므로 $f'(x)=0$ 에서 $x=-1$ 또는 $x=0$</p><p>$f(-1)=-2+3+2=3$ (극댓값), $f(0)=2$ (극솟값)</p><p>그래프는 왼쪽 아래에서 올라와 점 $(-1,3)$에서 극대, 점 $(0,2)$에서 극소(=$y$절편)가 되고 다시 증가하는 삼차함수 모양이다.</p>`+G({f:x=>2*x**3+3*x**2+2,x:[-2.2,1.1],y:[-1.5,6],p:[[-1,3,'(-1, 3) 극대'],[0,2,'(0, 2) 극소']],t:'y = 2x³ + 3x² + 2'})},
 {s:'d6',n:'2',q:R`닫힌구간 $[-2,\,0]$에서 함수 $f(x)=2x^3-6x^2-18x+a$의 최솟값이 $-1$일 때, 함수 $f(x)$의 최댓값을 구하시오. (단, $a$는 상수)`,
 a:R`$13$`,
 sol:R`<p>$f'(x)=6(x-3)(x+1)$, 구간 안의 임계점은 $x=-1$</p><p>$f(-2)=-4+a,\ f(-1)=10+a,\ f(0)=a$ 이므로 최솟값 $-4+a=-1$, $a=3$</p><p>최댓값 $f(-1)=13$</p>`},
@@ -313,25 +331,25 @@ sol:R`<p>$E'(t)$의 부호: $0\lt t\lt 4$에서 $-$, $4\lt t\lt 22$에서 $+$ ($
 /* ===== Ⅱ-7. 방정식과 부등식에의 활용 ===== */
 {s:'d7',n:'1',q:R`방정식 $x^3-12x=a$가 서로 다른 세 실근을 갖도록 하는 실수 $a$의 값의 범위를 구하시오.`,
 a:R`$-16\lt a\lt 16$`,
-sol:R`<p>$g(x)=x^3-12x$, $g'(x)=3(x+2)(x-2)$: 극댓값 $g(-2)=16$, 극솟값 $g(2)=-16$</p><p>직선 $y=a$가 세 점에서 만나야 하므로 $-16\lt a\lt 16$</p>`},
+sol:R`<p>$g(x)=x^3-12x$, $g'(x)=3(x+2)(x-2)$: 극댓값 $g(-2)=16$, 극솟값 $g(2)=-16$</p><p>직선 $y=a$가 세 점에서 만나야 하므로 $-16\lt a\lt 16$</p>`+G({f:x=>x**3-12*x,x:[-4.6,4.6],y:[-24,24],h:[[16,'y = 16'],[-16,'y = -16'],[6,'y = a']],p:[[-2,16,'(-2, 16)'],[2,-16,'(2, -16)']],t:'y = x³ - 12x 와 직선 y = a : -16 < a < 16 이면 교점 3개'})},
 {s:'d7',n:'2',q:R`$x$에 대한 방정식 $x^3+\frac32x^2=6x+n$이 서로 다른 두 개의 음의 실근과 한 개의 양의 실근을 갖도록 하는 모든 정수 $n$의 값의 합을 구하시오.`,
 a:R`$45$`,
-sol:R`<p>$g(x)=x^3+\frac32x^2-6x$, $g'(x)=3(x+2)(x-1)$: 극댓값 $g(-2)=10$, 극솟값 $g(1)=-\frac72$, $g(0)=0$</p><p>$y=n$과 $y=g(x)$의 교점이 음수 쪽에 2개, 양수 쪽에 1개이려면 $0\lt n\lt 10$</p><p>정수 $n=1,2,\dots,9$ 의 합 $45$</p>`},
+sol:R`<p>$g(x)=x^3+\frac32x^2-6x$, $g'(x)=3(x+2)(x-1)$: 극댓값 $g(-2)=10$, 극솟값 $g(1)=-\frac72$, $g(0)=0$</p><p>$y=n$과 $y=g(x)$의 교점이 음수 쪽에 2개, 양수 쪽에 1개이려면 $0\lt n\lt 10$</p><p>정수 $n=1,2,\dots,9$ 의 합 $45$</p>`+G({f:x=>x**3+1.5*x**2-6*x,x:[-4,3],y:[-9,14],h:[[10,'y = 10'],[5,'y = n']],p:[[-2,10,'(-2, 10)'],[1,-3.5,'(1, -7/2)'],[0,0,'O']],t:'0 < n < 10 이면 음의 교점 2개, 양의 교점 1개'})},
 {s:'d7',n:'3',q:R`실수 $t$에 대하여 직선 $y=t$와 곡선 $y=|x^3-3x-1|$이 만나는 서로 다른 점의 개수를 $f(t)$라 할 때, $f(1)+f(2)+f(3)$의 값을 구하시오.`,
 a:R`$12$`,
-sol:R`<p>$h(x)=x^3-3x-1$: 극댓값 $h(-1)=1$, 극솟값 $h(1)=-3$</p><p>$y=|h(x)|$의 그래프는 $x=-1$에서 높이 $1$, $x=1$에서 높이 $3$인 봉우리를 갖고 양 끝은 무한히 올라간다.</p><p>$f(1)=5$ (높이 1 봉우리에 접함), $f(2)=4$, $f(3)=3$ (높이 3 봉우리에 접함) &nbsp;∴ 합 $12$</p>`},
+sol:R`<p>$h(x)=x^3-3x-1$: 극댓값 $h(-1)=1$, 극솟값 $h(1)=-3$</p><p>$y=|h(x)|$의 그래프는 $x=-1$에서 높이 $1$, $x=1$에서 높이 $3$인 봉우리를 갖고 양 끝은 무한히 올라간다.</p><p>$f(1)=5$ (높이 1 봉우리에 접함), $f(2)=4$, $f(3)=3$ (높이 3 봉우리에 접함) &nbsp;∴ 합 $12$</p>`+G({f:x=>Math.abs(x**3-3*x-1),x:[-2.3,2.4],y:[-.4,4.6],h:[[1,'y = 1'],[2,'y = 2'],[3,'y = 3']],p:[[-1,1,'(-1, 1)'],[1,3,'(1, 3)']],t:'y = |x³ - 3x - 1| 과 y = 1, 2, 3 : 교점 5, 4, 3개'})},
 {s:'d7',n:'4',q:R`최고차항의 계수가 $1$인 삼차함수 $f(x)$가 다음 조건을 만족시킬 때, $f(1)$의 값을 구하시오.<div class="cond">㈎ $\displaystyle\lim_{x\to0}\frac{f(x)-4}{x}=0$<br>㈏ 곡선 $y=f(x)$와 $x$축과의 교점의 개수는 $2$이다.</div>`,
 a:R`$2$`,
-sol:R`<p>㈎에서 $f(0)=4,\ f'(0)=0$ 이므로 $f(x)=x^3+ax^2+4$</p><p>$f'(x)=x(3x+2a)$, 극값은 $f(0)=4$와 $f\!\left(-\frac{2a}{3}\right)=\frac{4a^3}{27}+4$</p><p>㈏에서 극값 중 하나가 $0$이어야 하므로 $\frac{4a^3}{27}+4=0$, $a=-3$</p><p>$f(x)=x^3-3x^2+4$ &nbsp;∴ $f(1)=2$</p>`},
+sol:R`<p>㈎에서 $f(0)=4,\ f'(0)=0$ 이므로 $f(x)=x^3+ax^2+4$</p><p>$f'(x)=x(3x+2a)$, 극값은 $f(0)=4$와 $f\!\left(-\frac{2a}{3}\right)=\frac{4a^3}{27}+4$</p><p>㈏에서 극값 중 하나가 $0$이어야 하므로 $\frac{4a^3}{27}+4=0$, $a=-3$</p><p>$f(x)=x^3-3x^2+4$ &nbsp;∴ $f(1)=2$</p>`+G({f:x=>x**3-3*x**2+4,x:[-1.7,3.6],y:[-2.5,6.5],p:[[0,4,'(0, 4) 극대'],[2,0,'(2, 0) 극소, x축에 접함'],[-1,0,'(-1, 0)']],t:'y = x³ - 3x² + 4 : x축과 두 점에서 만남'})},
 {s:'d7',n:'5',q:R`모든 실수 $x$에 대하여 부등식 $x^4+32x+k>0$이 성립하도록 하는 정수 $k$의 최솟값을 구하시오.`,
 a:R`$49$`,
-sol:R`<p>$g(x)=x^4+32x+k$, $g'(x)=4(x^3+8)=4(x+2)(x^2-2x+4)$</p><p>최솟값 $g(-2)=16-64+k=k-48>0$ 에서 $k>48$ &nbsp;∴ 정수 $k$의 최솟값 $49$</p>`},
+sol:R`<p>$g(x)=x^4+32x+k$, $g'(x)=4(x^3+8)=4(x+2)(x^2-2x+4)$</p><p>최솟값 $g(-2)=16-64+k=k-48>0$ 에서 $k>48$ &nbsp;∴ 정수 $k$의 최솟값 $49$</p>`+G({f:x=>x**4+32*x,x:[-4.2,1.8],y:[-60,40],h:[[-48,'y = -48']],p:[[-2,-48,'(-2, -48) 최소']],t:'y = x⁴ + 32x 의 최솟값 -48 → -k < -48 이면 항상 성립'})},
 {s:'d7',n:'6',q:R`$x\ge a$일 때, 부등식 $x^3-3x+2\ge0$이 성립하도록 하는 실수 $a$의 최솟값을 구하시오.`,
 a:R`$-2$`,
-sol:R`<p>$x^3-3x+2=(x-1)^2(x+2)\ge0$ 은 $x\ge-2$일 때 성립하고 $x\lt -2$이면 음수이다.</p><p>따라서 $a\ge-2$, 최솟값은 $-2$</p>`},
+sol:R`<p>$x^3-3x+2=(x-1)^2(x+2)\ge0$ 은 $x\ge-2$일 때 성립하고 $x\lt -2$이면 음수이다.</p><p>따라서 $a\ge-2$, 최솟값은 $-2$</p>`+G({f:x=>(x-1)**2*(x+2),x:[-3,2.6],y:[-5,7],v:[[-2,'x = -2']],p:[[-2,0,'(-2, 0)'],[1,0,'(1, 0)']],t:'y = (x - 1)²(x + 2) ≥ 0 인 범위는 x ≥ -2'})},
 {s:'d7',n:'생각',q:R`함수 $f(x)=-x^3+3x^2+5x$에 대하여 점 $(0,\,a)$에서 곡선 $y=f(x)$에 서로 다른 세 접선을 그을 수 있도록 하는 실수 $a$의 값의 범위를 구하려고 한다.<br>⑴ 접점의 좌표를 $(t,\,f(t))$로 놓고 접선의 방정식을 구하시오.<br>⑵ ⑴에서 구한 식과 점 $(0,\,a)$가 접선 위의 점임을 이용하여 $t$에 대한 삼차방정식을 구하시오.<br>⑶ ⑵에서 구한 삼차방정식이 서로 다른 세 실근을 갖도록 하는 실수 $a$의 값의 범위를 구하시오.`,
 a:R`⑴ $y=(-3t^2+6t+5)(x-t)-t^3+3t^2+5t$ &nbsp; ⑵ $2t^3-3t^2-a=0$ &nbsp; ⑶ $-1\lt a\lt 0$`,
-sol:R`<p>⑴ $f'(t)=-3t^2+6t+5$ 이므로 $y=(-3t^2+6t+5)(x-t)-t^3+3t^2+5t$</p><p>⑵ $x=0,\ y=a$ 대입: $a=3t^3-6t^2-5t-t^3+3t^2+5t=2t^3-3t^2$</p><p>⑶ $g(t)=2t^3-3t^2$, $g'(t)=6t(t-1)$: 극댓값 $g(0)=0$, 극솟값 $g(1)=-1$ &nbsp;∴ $-1\lt a\lt 0$</p>`},
+sol:R`<p>⑴ $f'(t)=-3t^2+6t+5$ 이므로 $y=(-3t^2+6t+5)(x-t)-t^3+3t^2+5t$</p><p>⑵ $x=0,\ y=a$ 대입: $a=3t^3-6t^2-5t-t^3+3t^2+5t=2t^3-3t^2$</p><p>⑶ $g(t)=2t^3-3t^2$, $g'(t)=6t(t-1)$: 극댓값 $g(0)=0$, 극솟값 $g(1)=-1$ &nbsp;∴ $-1\lt a\lt 0$</p>`+G({f:x=>2*x**3-3*x**2,x:[-.8,1.85],y:[-2,1.4],h:[[-.5,'y = a']],p:[[0,0,'(0, 0) 극대'],[1,-1,'(1, -1) 극소']],t:'y = 2t³ - 3t² 와 y = a : -1 < a < 0 이면 교점 3개'})},
 
 /* ===== Ⅱ-8. 속도와 가속도 ===== */
 {s:'d8',n:'1',q:R`수직선 위를 움직이는 점 P의 시각 $t$에서의 위치 $x$가 $x=-t^2+15t+10$일 때, $t=2$에서의 속도와 가속도를 구하시오.`,
