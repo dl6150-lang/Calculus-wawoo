@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>미적분 문제 풀이 노트</title>
+<meta name="claude:search" content="미적분Ⅰ 교과서 Ⅱ. 미분과 Ⅲ. 적분 단원 문제를 중단원별로 모아 난이도, 정답, 단계별 풀이를 보여 주는 웹앱. 왼쪽 목록에서 단원을 고르고, 무작위 10문제 시험을 보면 객관식과 단답형은 자동 채점된다. 둥근 손글씨풍 글꼴의 모눈 노트처럼 보이는 문제집·해설지·모의고사.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<style>
+/* VOICE: 친근하고 귀여운 수학 노트, 그래도 풀이는 정확하고 읽기 쉽게
+   IDEA: 모눈종이 공책 — 왼쪽은 공책 인덱스 탭, 오른쪽은 문제 쪽지
+   PICTURE: 곡선 아래 넓이가 칠해지는 적분 그림, 시험 모드에선 점수 도장
+   COLOUR/TYPE: 흰 모눈 바탕, 청록 잉크 #0b6b6f, 산호 펜 #ef6a4c, 난이도 칸은 교과서처럼 주황·적갈·검정; Jua 제목 + Gowun Dodum 본문
+   LAYOUT: 왼쪽 고정 단원 목록 + 오른쪽 문제 목록, 600px 아래에선 목록이 위로 */
+:root{color-scheme:light dark;--bg:light-dark(#fbfcfc,#0f1718);--grid:light-dark(#e6efef,#172a2c);--card:light-dark(#fff,#152123);--ink:light-dark(#1b2628,#e7efef);--mut:light-dark(#5d6d6f,#9bb0b2);--teal:light-dark(#0b6b6f,#62cdd0);--tealbg:light-dark(#e2f2f2,#173b3d);--red:light-dark(#ef6a4c,#ff9a80);--redbg:light-dark(#fdece7,#3a2320);--line:light-dark(#d4e2e2,#25393b);--d1:#f46e47;--d2:#9b2f24;--d3:#2a2222;--off:light-dark(#d3d2d2,#3b4a4c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:17px/1.7 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/22px 22px,var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.j{font-family:"Jua",sans-serif;font-weight:400}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);gap:clamp(16px,3vw,36px);max-width:1200px;margin:0 auto;padding:0 max(3vw,14px)}
+@media(max-width:760px){.app{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.topbar{position:relative;z-index:6;background:var(--teal);color:var(--bg)}
+.topbar .in{max-width:1200px;margin:0 auto;padding:10px max(3vw,14px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font:20px "Jua",sans-serif;margin-right:auto;opacity:.95}
+.bigs{display:flex;gap:6px;background:color-mix(in srgb,#000 18%,transparent);padding:5px;border-radius:999px}
+.bigs button{border:0;background:transparent;color:inherit;border-radius:999px;padding:8px 22px;min-height:44px;font:19px "Jua",sans-serif}
+.bigs button[aria-current=true]{background:var(--bg);color:var(--teal)}
+@media(max-width:480px){.brand{flex:1 1 100%;font-size:17px}.bigs{flex:1}.bigs button{flex:1;padding:8px 10px}}
+</style>
+<header class="topbar"><div class="in"><span class="brand">미적분Ⅰ 문제 풀이 노트</span><nav class="bigs" id="bigs" aria-label="대단원 선택"></nav></div></header>
+<div class="app">
+
+<style>
+aside{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:24px 0 20px}
+.logo{font:28px/1.15 "Jua",sans-serif;color:var(--teal);margin:0 0 4px}
+.sub{font-size:14px;color:var(--mut);margin:0 0 18px}
+.units{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.units button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 14px;min-height:48px;font:18px "Jua",sans-serif}
+.units button small{font:13px "Gowun Dodum",sans-serif;color:var(--mut);flex:none}
+.units button[aria-current=true]{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+.units button[aria-current=true] small{color:inherit;opacity:.85}
+.prog{margin:16px 2px 0;font-size:14px;color:var(--mut)}
+.meter{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--teal);border-radius:9px;transition:width .3s}
+.examBtn{margin-top:20px;width:100%;border:0;border-radius:16px;padding:14px;min-height:56px;background:var(--red);color:#fff;font:21px "Jua",sans-serif;box-shadow:0 4px 0 color-mix(in srgb,var(--red) 60%,#000)}
+.examBtn[aria-current=true]{outline:3px solid var(--teal);outline-offset:2px}
+.examBtn:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--red) 60%,#000)}
+.legend{margin-top:18px;font-size:13px;color:var(--mut);display:grid;gap:4px}
+@media(max-width:760px){
+ aside{position:static;height:auto;padding:18px 0 4px}
+ .units{flex-direction:row;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+ .units li{flex:none}.units button{min-height:44px;padding:8px 14px;font-size:16px}
+ .units button small{display:none}.legend{display:none}
+ .examBtn{margin-top:12px;min-height:48px;font-size:19px}
+}
+</style>
+<aside aria-label="단원 선택">
+  <p class="logo"><span id="lname">Ⅱ. 미분</span><br>풀이 노트</p>
+  <p class="sub" id="lsub"></p>
+  <ul class="units" id="units"></ul>
+  <div class="prog"><span id="prog"></span><div class="meter"><i id="bar"></i></div></div>
+  <button class="examBtn" id="examBtn">랜덤 시험 보기 (10문제)</button>
+  <div class="legend"><span><span class="dif" data-d="1"><i></i><i></i><i></i></span> 기본</span><span><span class="dif" data-d="2"><i></i><i></i><i></i></span> 보통</span><span><span class="dif" data-d="3"><i></i><i></i><i></i></span> 어려움</span></div>
+</aside>
+
+<style>
+main{padding:24px 0 70px}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:20px;align-items:center;margin-bottom:8px}
+.head h1{font:clamp(30px,4.4vw,44px)/1.1 "Jua",sans-serif;margin:0 0 6px;color:var(--teal);text-wrap:balance}
+.head p{margin:0;color:var(--mut)}
+.head .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pill{border:2px solid var(--teal);background:transparent;color:var(--teal);border-radius:999px;padding:6px 16px;min-height:40px;font:16px "Jua",sans-serif}
+.pic{width:100%;height:auto;display:block;max-height:150px}
+.pic .area{fill:var(--teal);opacity:.2;transform-origin:bottom;animation:grow 1.3s ease-out both}
+@keyframes grow{from{transform:scaleY(0)}}
+@media(max-width:600px){.head{grid-template-columns:1fr}.pic{display:none}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px clamp(14px,3vw,24px);margin:14px 0;position:relative}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.num{font:24px "Jua",sans-serif;color:var(--teal)}
+.num.th{font-size:18px;background:var(--tealbg);padding:2px 12px;border-radius:999px}
+.dif{display:inline-flex;gap:3px;vertical-align:middle}
+.dif i{width:16px;height:6px;border-radius:2px;background:var(--off)}
+.dif[data-d="1"] i:nth-child(1),.dif[data-d="2"] i:nth-child(1),.dif[data-d="3"] i:nth-child(1){background:var(--d1)}
+.dif[data-d="2"] i:nth-child(2),.dif[data-d="3"] i:nth-child(2){background:var(--d2)}
+.dif[data-d="3"] i:nth-child(3){background:light-dark(var(--d3),#e9dede)}
+.dlab{font:14px "Jua",sans-serif;color:var(--mut)}
+.pg{font-size:13px;color:var(--mut)}
+.done{margin-left:auto;display:flex;align-items:center;gap:6px;font:15px "Jua",sans-serif;color:var(--mut);cursor:pointer;min-height:40px}
+.done input{width:20px;height:20px;accent-color:var(--teal)}
+.q{overflow-x:auto;overflow-y:hidden}
+.q .cond{border:2px dashed var(--line);border-radius:12px;padding:8px 14px;margin:8px 0}
+.ch{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:4px 12px;margin:10px 0 0;padding:0;list-style:none}
+.acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.acts button{border:2px solid var(--line);background:transparent;border-radius:12px;padding:6px 16px;min-height:42px;font:16px "Jua",sans-serif}
+.acts button[aria-expanded=true]{border-color:var(--teal);background:var(--tealbg);color:var(--teal)}
+.ans,.sol{display:none;margin-top:12px;border-radius:12px;padding:12px 16px;overflow-x:auto}
+.ans{background:var(--redbg);border-left:5px solid var(--red)}
+.ans b{font:17px "Jua",sans-serif;color:var(--red);margin-right:8px;font-weight:400}
+.sol{background:var(--tealbg);border-left:5px solid var(--teal)}
+.sol p{margin:0 0 8px}.sol p:last-child{margin:0}
+.show{display:block}
+.empty{text-align:center;color:var(--mut);padding:40px 0}
+.katex{font-size:1.05em}.katex-display{margin:.5em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+</style>
+
+<style>
+.setup{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px clamp(14px,3vw,26px);margin-top:14px}
+.setup h2{font:22px "Jua",sans-serif;margin:0 0 10px;color:var(--teal)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:12px;padding:6px 14px;min-height:44px;font:16px "Jua",sans-serif;cursor:pointer}
+.opts input{width:18px;height:18px;accent-color:var(--teal)}
+.big{border:0;border-radius:14px;padding:12px 26px;min-height:52px;background:var(--teal);color:var(--bg);font:20px "Jua",sans-serif;margin-top:16px}
+.big.red{background:var(--red);color:#fff}
+.note{font-size:14px;color:var(--mut);margin:10px 0 0}
+.exbar{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);padding:10px 0;border-bottom:2px solid var(--line)}
+.exbar .t{font:20px "Jua",sans-serif;color:var(--teal)}
+.exbar .tm{font:18px "Jua",sans-serif;color:var(--mut);font-variant-numeric:tabular-nums}
+.exbar .big{margin:0 0 0 auto;min-height:44px;padding:8px 20px;font-size:18px}
+.opick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.opick button{border:2px solid var(--line);background:var(--card);border-radius:12px;min-width:76px;min-height:46px;padding:4px 12px;font-size:16px}
+.opick button[aria-pressed=true]{border-color:var(--teal);background:var(--tealbg);color:var(--teal);font-weight:700}
+.opick button.right{border-color:#2f9e6a;background:color-mix(in srgb,#2f9e6a 15%,transparent)}
+.opick button.wrong{border-color:var(--red);background:var(--redbg)}
+.inp{margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.inp input{flex:1 1 220px;font:17px "Gowun Dodum",sans-serif;padding:10px 14px;min-height:46px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.inp small{color:var(--mut);font-size:13px;flex:1 1 100%}
+.stamp{position:absolute;top:12px;right:14px;font:22px "Jua",sans-serif;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:3px solid;transform:rotate(-12deg)}
+.stamp.o{color:#2f9e6a}.stamp.x{color:var(--red)}
+.self{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font:15px "Jua",sans-serif;color:var(--mut)}
+.self button{border:2px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;padding:4px 14px;font:15px "Jua",sans-serif}
+.self button[aria-pressed=true]{border-color:var(--teal);color:var(--teal);background:var(--tealbg)}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px clamp(14px,3vw,26px);margin-top:14px}
+.ring{width:130px;height:130px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--teal) calc(var(--p)*1%),var(--line) 0);position:relative}
+.ring::after{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--card)}
+.ring b{position:relative;z-index:1;font:34px "Jua",sans-serif;color:var(--teal);font-weight:400}
+.score h2{font:26px "Jua",sans-serif;margin:0 0 4px}
+.score p{margin:0;color:var(--mut)}
+@media(max-width:480px){.score{grid-template-columns:1fr;justify-items:start}}
+</style>
+<style>
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px}
+.dots button{width:40px;height:40px;border-radius:12px;border:2px solid var(--line);background:var(--card);font:16px "Jua",sans-serif;color:var(--mut)}
+.dots button.ok{background:var(--tealbg);color:var(--teal);border-color:var(--tealbg)}
+.dots button.o{background:color-mix(in srgb,#2f9e6a 18%,transparent);border-color:#2f9e6a;color:#2f9e6a}
+.dots button.x{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.dots button.wait{border-style:dashed;border-color:var(--red)}
+.dots button[aria-current=true]{outline:3px solid var(--teal);outline-offset:1px;color:var(--ink)}
+.slide{min-height:260px;animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateX(14px)}}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}
+.arr{border:0;border-radius:16px;min-height:54px;min-width:120px;padding:8px 22px;background:var(--teal);color:var(--bg);font:20px "Jua",sans-serif;box-shadow:0 4px 0 color-mix(in srgb,var(--teal) 55%,#000)}
+.arr:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--teal) 55%,#000)}
+.arr:disabled{opacity:.3;cursor:default;box-shadow:none}
+.cnt{font:22px "Jua",sans-serif;color:var(--mut)}.cnt b{color:var(--teal);font-weight:400;font-size:28px}
+.hint{text-align:center;font-size:13px;color:var(--mut);margin:12px 0 0}
+@media(max-width:600px){.arr{min-width:96px;padding:8px 14px;font-size:18px}.dots button{width:36px;height:36px}}
+</style>
+<main id="main" aria-live="polite"><p class="empty">문제를 불러오는 중…</p></main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+const R=String.raw;
+const SEC={d1:'1. 미분계수',d2:'2. 도함수',d3:'3. 접선의 방정식',d4:'4. 평균값 정리',d5:'5. 증가·감소, 극대·극소',d6:'6. 함수의 그래프',d7:'7. 방정식과 부등식에의 활용',d8:'8. 속도와 가속도',d9:'스스로 마무리하기',s1:'1. 부정적분',s2:'2. 부정적분의 계산',s3:'3. 정적분',s4:'4. 넓이',s9:'스스로 마무리하기'};
+const BIG={d:{name:'Ⅱ. 미분',sub:'1~8 중단원 전체',m:'단원 마무리 문제 01~25번'},s:{name:'Ⅲ. 적분',sub:'5. 속도와 거리 관련 문항 제외',m:'단원 마무리 문제 (속도와 거리 문항 19·20·21·25번 제외)'}};
+const PD=[
+/* ===== Ⅱ-1. 미분계수 ===== */
+{s:'d1',n:'1',q:R`다음 함수에서 $x$의 값이 $1$에서 $3$까지 변할 때의 평균변화율을 구하시오.<br>⑴ $f(x)=3x^2-1$ &nbsp;&nbsp; ⑵ $f(x)=-2x^2+4x$`,
+a:R`⑴ $12$ &nbsp; ⑵ $-4$`,
+sol:R`<p>⑴ $\dfrac{f(3)-f(1)}{3-1}=\dfrac{26-2}{2}=12$</p><p>⑵ $f(3)=-18+12=-6,\ f(1)=2$ 이므로 $\dfrac{-6-2}{2}=-4$</p>`},
+{s:'d1',n:'2',q:R`다음 곡선 위의 주어진 점에서의 접선의 기울기를 구하시오.<br>⑴ $y=x^2+3x-4\quad(1,\,0)$<br>⑵ $y=-2x^2+5x+4\quad(-1,\,-3)$`,
+a:R`⑴ $5$ &nbsp; ⑵ $9$`,
+sol:R`<p>⑴ $f'(1)=\displaystyle\lim_{h\to0}\frac{f(1+h)-f(1)}{h}=\lim_{h\to0}\frac{h^2+5h}{h}=5$ (또는 $y'=2x+3$ 에서 $5$)</p><p>⑵ $y'=-4x+5$ 이므로 $x=-1$에서 $4+5=9$</p>`},
+{s:'d1',n:'3',q:R`함수 $f(x)$에 대하여 $f'(1)=2$일 때, 다음 극한값을 구하시오.<br>⑴ $\displaystyle\lim_{\Delta x\to0}\frac{f(1+2\Delta x)-f(1)}{\Delta x}$ &nbsp;&nbsp; ⑵ $\displaystyle\lim_{\Delta x\to0}\frac{f(1+\Delta x)-f(1-\Delta x)}{\Delta x}$`,
+a:R`⑴ $4$ &nbsp; ⑵ $4$`,
+sol:R`<p>⑴ $\displaystyle\lim_{\Delta x\to0}\frac{f(1+2\Delta x)-f(1)}{2\Delta x}\times2=2f'(1)=4$</p><p>⑵ $\displaystyle\lim\frac{f(1+\Delta x)-f(1)}{\Delta x}+\lim\frac{f(1-\Delta x)-f(1)}{-\Delta x}=f'(1)+f'(1)=4$</p>`},
+{s:'d1',n:'4',q:R`함수 $f(x)$에 대하여 $f'(2)=4,\ f'(4)=3$일 때, 다음 극한값을 구하시오.<br>⑴ $\displaystyle\lim_{x\to2}\frac{f(x)-f(2)}{x^2-4}$ &nbsp;&nbsp; ⑵ $\displaystyle\lim_{x\to2}\frac{f(x^2)-f(4)}{x-2}$`,
+a:R`⑴ $1$ &nbsp; ⑵ $12$`,
+sol:R`<p>⑴ $\displaystyle\lim_{x\to2}\frac{f(x)-f(2)}{x-2}\times\frac{1}{x+2}=f'(2)\times\frac14=1$</p><p>⑵ $\displaystyle\lim_{x\to2}\frac{f(x^2)-f(4)}{x^2-4}\times(x+2)=f'(4)\times4=12$</p>`},
+{s:'d1',n:'5',q:R`함수 $f(x)=\begin{cases}x^2 & (x\lt 2)\\ ax+b & (x\ge2)\end{cases}$ 가 $x=2$에서 미분가능할 때, 상수 $a,\ b$의 값을 구하시오.`,
+a:R`$a=4,\ b=-4$`,
+sol:R`<p>미분가능하면 연속이므로 $\displaystyle\lim_{x\to2-}x^2=2a+b$, 즉 $2a+b=4$</p><p>좌미분계수와 우미분계수가 같아야 하므로 $2\times2=a$, 즉 $a=4$</p><p>따라서 $b=4-8=-4$</p>`},
+{s:'d1',n:'6',q:R`함수 $f(x)=\begin{cases}x^2+ax & (x\lt 0)\\ bx+c & (x\ge0)\end{cases}$ 가 모든 실수 $x$에서 미분가능하고 $\displaystyle\lim_{h\to0}\frac{f(h)}{h}=2$일 때, $a+b+c$의 값을 구하시오. (단, $a,b,c$는 상수)`,
+a:R`$4$`,
+sol:R`<p>$x=0$에서 연속이므로 $\displaystyle\lim_{x\to0-}(x^2+ax)=0=f(0)=c$, 즉 $c=0$</p><p>$f(0)=0$ 이므로 $\displaystyle\lim_{h\to0}\frac{f(h)}{h}=\lim_{h\to0}\frac{f(h)-f(0)}{h}=f'(0)=2$</p><p>좌미분계수 $a$, 우미분계수 $b$가 모두 $2$이므로 $a=b=2$ &nbsp;∴ $a+b+c=4$</p>`},
+{s:'d1',n:'생각',q:R`세 함수<br>$f(x)=\begin{cases}x^2+x & (x\lt 1)\\ x+2 & (x\ge1)\end{cases},\ g(x)=\begin{cases}x^2+x & (x\lt 1)\\ 4x-2 & (x\ge1)\end{cases},\ h(x)=\begin{cases}x^2+x & (x\lt 1)\\ 3x-1 & (x\ge1)\end{cases}$<br>에 대하여 물음에 답해 보자.<br>⑴ 세 함수의 그래프를 그리고, $x=1$에서의 연속성을 조사하시오.<br>⑵ 세 함수의 $x=1$에서의 미분가능성을 조사하시오.<br>⑶ $x=1$에서 연속이지만 미분가능하지 않은 함수를 말하고, 이와 같은 다른 함수를 구하시오.`,
+a:R`⑴ $f$: 불연속, $g,\ h$: 연속 &nbsp; ⑵ $h$만 미분가능 &nbsp; ⑶ $g(x)$ (예: $k(x)=\begin{cases}x^2+x & (x\lt 1)\\ 2x & (x\ge1)\end{cases}$)`,
+sol:R`<p>⑴ $x\to1-$일 때 세 함수 모두 $1+1=2$로 다가간다. $f(1)=3$이므로 $f$는 불연속, $g(1)=2,\ h(1)=2$이므로 $g,\ h$는 연속이다.</p><p>⑵ $f$는 불연속이므로 미분가능하지 않다. $x\lt 1$에서 $(x^2+x)'=2x+1$이므로 좌미분계수는 $3$. $g$의 우미분계수는 $4$로 달라서 미분가능하지 않고, $h$의 우미분계수는 $3$으로 같아서 미분가능하다.</p><p>⑶ $g(x)$. 같은 성질의 예: $x\ge1$인 부분을 $x=1$에서 값이 $2$이고 기울기가 $3$이 아닌 직선으로 바꾸면 된다. 예) $x\ge1$에서 $2x$, $x+1$ 또는 $|x-1|$ 같은 함수</p>`},
+
+/* ===== Ⅱ-2. 도함수 ===== */
+{s:'d2',n:'1',q:R`다음 함수를 미분하시오.<br>⑴ $y=7$ &nbsp; ⑵ $y=6x^2$ &nbsp; ⑶ $y=2x^5-3x^4-3$ &nbsp; ⑷ $y=(x+1)^2(5x-3)$`,
+a:R`⑴ $y'=0$ &nbsp; ⑵ $y'=12x$ &nbsp; ⑶ $y'=10x^4-12x^3$ &nbsp; ⑷ $y'=15x^2+14x-1$`,
+sol:R`<p>⑷ 곱의 미분법: $y'=2(x+1)(5x-3)+5(x+1)^2=(x+1)(10x-6+5x+5)=(x+1)(15x-1)=15x^2+14x-1$</p>`},
+{s:'d2',n:'2',q:R`함수 $f(x)=3x^2+ax+b$에서 $f(0)=5,\ f'(0)=4$일 때, 상수 $a,\ b$의 값을 구하시오.`,
+a:R`$a=4,\ b=5$`,
+sol:R`<p>$f(0)=b=5$</p><p>$f'(x)=6x+a$ 이므로 $f'(0)=a=4$</p>`},
+{s:'d2',n:'3',q:R`최고차항의 계수가 $1$인 삼차함수 $f(x)$가 다음 조건을 만족시킬 때, $f(3)$의 값을 구하시오.<div class="cond">㈎ 모든 실수 $x$에 대하여 $f(-x)=-f(x)$이다.<br>㈏ $f'(1)=f(2)$</div>`,
+a:R`$12$`,
+sol:R`<p>㈎에서 $f(x)$는 홀수 차수 항만 가지므로 $f(x)=x^3+px$</p><p>$f'(x)=3x^2+p$, ㈏에서 $3+p=8+2p$, $p=-5$</p><p>$f(x)=x^3-5x$ &nbsp;∴ $f(3)=27-15=12$</p>`},
+{s:'d2',n:'4',q:R`함수 $f(x)=(x-1)(x^2+ax+2)$에서 $f(2)=4$일 때, $f'(a)$의 값을 구하시오. (단, $a$는 상수)`,
+a:R`$10$`,
+sol:R`<p>$f(2)=1\times(6+2a)=4$ 에서 $a=-1$</p><p>$f'(x)=(x^2-x+2)+(x-1)(2x-1)$</p><p>$f'(-1)=(1+1+2)+(-2)(-3)=4+6=10$</p>`},
+{s:'d2',n:'5',q:R`다항함수 $f(x)$가 $\displaystyle\lim_{x\to2}\frac{f(x)-5}{x-2}=a$를 만족시키고 다항식 $f(x)$를 $(x-2)^2$으로 나누었을 때의 나머지는 $3x+b$이다. $a+b$의 값을 구하시오. (단, $a,b$는 상수)`,
+a:R`$2$`,
+sol:R`<p>극한값이 존재하고 분모 $\to0$이므로 $f(2)=5$, 그리고 $a=f'(2)$</p><p>$f(x)=(x-2)^2Q(x)+3x+b$ 에서 $f(2)=6+b=5$, $b=-1$</p><p>$f'(x)=2(x-2)Q(x)+(x-2)^2Q'(x)+3$ 이므로 $f'(2)=3=a$ &nbsp;∴ $a+b=2$</p>`},
+{s:'d2',n:'6',q:R`다항함수 $f(x)$에서 $\displaystyle\lim_{x\to1}\frac{f(x)-3}{x-1}=2$일 때, 함수 $g(x)=(x^2+3)f(x)$에 대하여 $g'(1)$의 값을 구하시오.`,
+a:R`$14$`,
+sol:R`<p>주어진 조건에서 $f(1)=3,\ f'(1)=2$</p><p>$g'(x)=2xf(x)+(x^2+3)f'(x)$ 이므로 $g'(1)=2\times3+4\times2=14$</p>`},
+{s:'d2',n:'생각',q:R`어떤 제품을 $x$단위 생산할 때, 소요되는 총비용을 $C(x)$(원), $C(x)$의 $x=a$에서의 미분계수 $C'(a)$를 $a$개 생산할 때의 한계 비용이라 한다. 어떤 기업에서 제품 A를 $x$단위 생산하는 데 드는 총비용이 $$C(x)=0.01x^3-0.6x^2+200x+50000\ (x\ge0)$$ 일 때, 한계 비용이 최소일 때의 $x$의 값을 구해 보자.`,
+a:R`$x=20$`,
+sol:R`<p>한계 비용 $C'(x)=0.03x^2-1.2x+200=0.03(x-20)^2+188$</p><p>따라서 $x=20$일 때 한계 비용이 최소(188원)이다.</p>`},
+
+/* ===== Ⅱ-3. 접선의 방정식 ===== */
+{s:'d3',n:'1',q:R`다음 곡선 위의 주어진 점에서의 접선의 방정식을 구하시오.<br>⑴ $y=x^2-3x+1\quad(1,\,-1)$ &nbsp;&nbsp; ⑵ $y=x^3-x-3\quad(2,\,3)$`,
+a:R`⑴ $y=-x$ &nbsp; ⑵ $y=11x-19$`,
+sol:R`<p>⑴ $y'=2x-3$, 기울기 $-1$: $y+1=-(x-1)$, 즉 $y=-x$</p><p>⑵ $y'=3x^2-1$, 기울기 $11$: $y-3=11(x-2)$, 즉 $y=11x-19$</p>`},
+{s:'d3',n:'2',q:R`곡선 $y=-x^2+2x$에 접하고 직선 $y=x-2$와 평행한 직선의 방정식을 구하시오.`,
+a:R`$y=x+\frac14$`,
+sol:R`<p>기울기가 $1$이므로 $y'=-2x+2=1$ 에서 $x=\frac12$, 접점 $\left(\frac12,\ \frac34\right)$</p><p>$y-\frac34=x-\frac12$, 즉 $y=x+\frac14$</p>`},
+{s:'d3',n:'3',q:R`점 $(0,\,1)$에서 곡선 $y=-x^3+x^2-x$에 그은 접선의 방정식을 구하시오.`,
+a:R`$y=-2x+1$`,
+sol:R`<p>접점을 $(t,\ -t^3+t^2-t)$라 하면 $y'=-3x^2+2x-1$ 이므로 접선은 $y=(-3t^2+2t-1)(x-t)-t^3+t^2-t$</p><p>점 $(0,1)$을 지나므로 $1=3t^3-2t^2+t-t^3+t^2-t=2t^3-t^2$</p><p>$2t^3-t^2-1=(t-1)(2t^2+t+1)=0$ 에서 $t=1$ (실근)</p><p>기울기 $-3+2-1=-2$ 이므로 $y=-2x+1$</p>`},
+{s:'d3',n:'4',q:R`다항함수 $f(x)$가 다음을 만족시킬 때, 곡선 $y=f(x)$ 위의 점 $(2,\,f(2))$에서의 접선의 방정식을 구하시오.<div class="cond">㈎ 모든 실수 $x$에 대하여 $f(x+2)-f(2)=x^3+6x^2+11x$<br>㈏ $f(4)=10f(2)$</div>`,
+a:R`$y=11x-16$`,
+sol:R`<p>㈎에 $x=2$를 대입하면 $f(4)-f(2)=8+24+22=54$. ㈏와 연립하면 $9f(2)=54$, $f(2)=6$</p><p>㈎의 양변을 미분하면 $f'(x+2)=3x^2+12x+11$, $x=0$ 대입: $f'(2)=11$</p><p>$y-6=11(x-2)$, 즉 $y=11x-16$</p>`},
+{s:'d3',n:'5',q:R`곡선 $y=\frac12x^2+1$ 위의 점 $(2,\,3)$에서의 접선에 수직이고, 이 곡선에 접하는 직선 $l$의 방정식을 구하시오.`,
+a:R`$y=-\frac12x+\frac78$`,
+sol:R`<p>$y'=x$ 이므로 점 $(2,3)$에서의 접선의 기울기는 $2$, 이에 수직인 직선의 기울기는 $-\frac12$</p><p>$y'=x=-\frac12$ 에서 접점 $\left(-\frac12,\ \frac98\right)$</p><p>$y-\frac98=-\frac12\left(x+\frac12\right)$, 즉 $y=-\frac12x+\frac78$</p>`},
+{s:'d3',n:'생각',q:R`호수에서 2대의 무선 조종 보트 A, B가 지나간 경로를 좌표평면에 나타내면 각각 곡선 $y=x^3+ax+b,\ y=x^2+cx$의 일부와 같다. 두 곡선이 모두 점 $(1,\,3)$에서 한 직선 $l$에 접할 때, 상수 $a,\ b,\ c$의 값을 구해 보자.`,
+a:R`$a=1,\ b=1,\ c=2$`,
+sol:R`<p>$y=x^2+cx$가 $(1,3)$을 지나므로 $1+c=3$, $c=2$. 이 점에서 기울기는 $2+c=4$</p><p>$y=x^3+ax+b$의 $(1,3)$에서 기울기 $3+a=4$, $a=1$</p><p>$1+a+b=3$ 에서 $b=1$</p>`},
+
+/* ===== Ⅱ-4. 평균값 정리 ===== */
+{s:'d4',n:'1',q:R`다음 함수에 대하여 주어진 닫힌구간에서 롤의 정리를 만족시키는 $c$의 값을 모두 구하시오.<br>⑴ $f(x)=2x^2-4x\quad[0,\,2]$ &nbsp;&nbsp; ⑵ $f(x)=-x^3+9x+2\quad[-3,\,3]$`,
+a:R`⑴ $c=1$ &nbsp; ⑵ $c=-\sqrt3$ 또는 $c=\sqrt3$`,
+sol:R`<p>⑴ $f(0)=f(2)=0$, $f'(c)=4c-4=0$ 에서 $c=1$</p><p>⑵ $f(-3)=f(3)=2$, $f'(c)=-3c^2+9=0$ 에서 $c=\pm\sqrt3$ (모두 $-3$과 $3$ 사이)</p>`},
+{s:'d4',n:'2',q:R`다음 함수에 대하여 주어진 닫힌구간에서 평균값 정리를 만족시키는 $c$의 값을 모두 구하시오.<br>⑴ $f(x)=x^2-5x+3\quad[1,\,2]$ &nbsp;&nbsp; ⑵ $f(x)=-2x^3+4x+5\quad[-1,\,1]$`,
+a:R`⑴ $c=\frac32$ &nbsp; ⑵ $c=-\frac{\sqrt3}{3}$ 또는 $c=\frac{\sqrt3}{3}$`,
+sol:R`<p>⑴ $\frac{f(2)-f(1)}{1}=-3-(-1)=-2=2c-5$ 에서 $c=\frac32$</p><p>⑵ $\frac{f(1)-f(-1)}{2}=\frac{7-3}{2}=2=-6c^2+4$ 에서 $c^2=\frac13$, $c=\pm\frac{\sqrt3}{3}$</p>`},
+{s:'d4',n:'3',q:R`함수 $f(x)=x^2+2x$에 대하여 닫힌구간 $[1,\,a]$에서 평균값 정리를 만족시키는 $c$의 값이 $\frac32$일 때, 실수 $a$의 값을 구하시오.`,
+a:R`$a=2$`,
+sol:R`<p>$\dfrac{f(a)-f(1)}{a-1}=\dfrac{a^2+2a-3}{a-1}=a+3$</p><p>$f'\!\left(\frac32\right)=3+2=5$ 이므로 $a+3=5$, $a=2$</p>`},
+{s:'d4',n:'4',q:R`삼차함수 $f(x)=ax^3+bx+1$이 다음 조건을 만족시킬 때, $ab$의 값을 구하시오. (단, $a,b$는 상수)<div class="cond">㈎ $f(-1)=f(2)$<br>㈏ 닫힌구간 $[0,\,3]$에서 평균값 정리를 만족시키는 상수 $c$의 값은 $a$이다.</div>`,
+a:R`$-9$`,
+sol:R`<p>㈎: $-a-b+1=8a+2b+1$ 에서 $b=-3a$</p><p>㈏: $\dfrac{f(3)-f(0)}{3}=\dfrac{27a+3b}{3}=9a+b=6a$ 이고 $f'(c)=3ac^2+b=3ac^2-3a$</p><p>$c=a$ 이므로 $3a^3-3a=6a$, $a^2=3$. $0\lt c\lt 3$ 이므로 $a=\sqrt3$, $b=-3\sqrt3$ &nbsp;∴ $ab=-9$</p>`},
+{s:'d4',n:'5',q:R`다항함수 $f(x)$에 대하여 곡선 $y=f(x)$가 세 점 $(-1,\,1),\ (0,\,-1),\ (1,\,1)$을 지난다. 곡선 $y=f(x)$에 접하는 직선에 대하여 보기에서 옳은 것만을 있는 대로 고르시오.<div class="cond">ㄱ. 기울기가 2인 접선이 항상 존재한다.<br>ㄴ. $x$축과 평행한 접선이 항상 존재한다.<br>ㄷ. 점 $(0,\,-1)$에서의 접선은 항상 $x$축과 평행하다.</div>`,
+a:R`ㄱ, ㄴ`,
+sol:R`<p>ㄱ. $[0,1]$에서 평균값 정리: $\frac{1-(-1)}{1}=2=f'(c)$인 $c$가 존재 (참)</p><p>ㄴ. $f(-1)=f(1)$ 이므로 롤의 정리에 의해 $f'(c)=0$인 $c$가 $(-1,1)$에 존재 (참)</p><p>ㄷ. (반례) $f(x)=x^3+2x^2-x-1$은 세 점을 지나지만 $f'(0)=-1\ne0$ (거짓)</p>`},
+{s:'d4',n:'생각',q:R`다음 조건을 만족시키는 모든 다항함수 $f(x)$에 대하여 $f(2)$의 최댓값을 $M$, 최솟값을 $m$이라 할 때, $M-m$의 값을 구해 보자.<div class="cond">㈎ 함수 $y=f(x)$의 그래프가 원점을 지난다.<br>㈏ 모든 실수 $x$에 대하여 $|f'(x)|\le3$이다.</div>`,
+a:R`$12$`,
+sol:R`<p>닫힌구간 $[0,2]$에서 평균값 정리에 의해 $\dfrac{f(2)-f(0)}{2}=f'(c)$인 $c$가 존재하므로 $f(2)=2f'(c)$</p><p>$-3\le f'(c)\le3$ 이므로 $-6\le f(2)\le6$. $f(x)=3x$, $f(x)=-3x$일 때 각각 등호가 성립한다.</p><p>$M=6,\ m=-6$ &nbsp;∴ $M-m=12$</p>`},
+
+/* ===== Ⅱ-5. 함수의 증가와 감소, 극대와 극소 ===== */
+{s:'d5',n:'1',q:R`다음 함수의 극값을 구하시오.<br>⑴ $f(x)=2x^3-6x^2+5$ &nbsp;&nbsp; ⑵ $f(x)=x^4-4x+9$`,
+a:R`⑴ 극댓값 $5$, 극솟값 $-3$ &nbsp; ⑵ 극솟값 $6$ (극댓값 없음)`,
+sol:R`<p>⑴ $f'(x)=6x(x-2)$: $x=0$에서 극대 $f(0)=5$, $x=2$에서 극소 $f(2)=16-24+5=-3$</p><p>⑵ $f'(x)=4x^3-4=4(x-1)(x^2+x+1)$: $x=1$의 좌우에서 $-$에서 $+$로 바뀌므로 극솟값 $f(1)=6$</p>`},
+{s:'d5',n:'2',q:R`함수 $f(x)=x^3+3x^2-9x+k$의 극댓값과 극솟값의 합이 $0$일 때, 상수 $k$의 값을 구하시오.`,
+a:R`$k=-11$`,
+sol:R`<p>$f'(x)=3(x+3)(x-1)$: 극댓값 $f(-3)=27+k$, 극솟값 $f(1)=-5+k$</p><p>$22+2k=0$ 에서 $k=-11$</p>`},
+{s:'d5',n:'3',q:R`함수 $f(x)=2x^3+ax^2+b$가 $x=1$에서 극솟값 $6$을 가질 때, 상수 $a,\ b$의 값과 극댓값을 구하시오.`,
+a:R`$a=-3,\ b=7$, 극댓값 $7$`,
+sol:R`<p>$f'(1)=6+2a=0$ 에서 $a=-3$, $f(1)=2-3+b=6$ 에서 $b=7$</p><p>$f'(x)=6x(x-1)$ 이므로 $x=0$에서 극대, 극댓값 $f(0)=7$</p>`},
+{s:'d5',n:'4',q:R`함수 $f(x)=x^3-2ax^2+3ax$가 열린구간 $(-\infty,\,\infty)$에서 증가하도록 하는 실수 $a$의 값의 범위를 구하시오.`,
+a:R`$0\le a\le\frac94$`,
+sol:R`<p>모든 실수 $x$에 대하여 $f'(x)=3x^2-4ax+3a\ge0$ 이어야 하므로</p><p>$\frac D4=4a^2-9a\le0$, $a(4a-9)\le0$ &nbsp;∴ $0\le a\le\frac94$</p>`},
+{s:'d5',n:'5',q:R`삼차함수 $f(x)=x^3+ax^2+bx+c$가 다음 조건을 만족시킬 때, $f(2)$의 값을 구하시오. (단, $a,b,c$는 상수)<div class="cond">㈎ 모든 실수 $x$에 대하여 $f(-x)=-f(x)$이다.<br>㈏ 함수 $f(x)$는 구간 $[-2,\,2]$에서만 감소한다.</div>`,
+a:R`$-16$`,
+sol:R`<p>㈎에서 $a=c=0$, $f(x)=x^3+bx$</p><p>㈏에서 $f'(x)=3x^2+b\le0$인 구간이 $[-2,2]$이므로 $f'(\pm2)=0$, $12+b=0$, $b=-12$</p><p>$f(2)=8-24=-16$</p>`},
+{s:'d5',n:'6',q:R`다항함수 $f(x)$는 다음 조건을 만족시킨다. 함수 $f(x)$가 $x=a$에서 극댓값을 갖고, $x=b$에서 극솟값을 가질 때, $a^2+b^2$의 값을 구하시오. (단, $a,b$는 상수)<div class="cond">㈎ 임의의 실수 $x,\ y$에 대하여 $f(x+y)=f(x)+f(y)+3xy(x+y)$<br>㈏ $f'(0)=-6$</div>`,
+a:R`$4$`,
+sol:R`<p>$x=y=0$ 대입: $f(0)=0$</p><p>$f'(x)=\displaystyle\lim_{h\to0}\frac{f(x+h)-f(x)}{h}=\lim_{h\to0}\frac{f(h)+3xh(x+h)}{h}=f'(0)+3x^2=3x^2-6$</p><p>$f'(x)=0$ 에서 $x=\pm\sqrt2$: $a=-\sqrt2,\ b=\sqrt2$ &nbsp;∴ $a^2+b^2=4$</p>`},
+{s:'d5',n:'생각',q:R`함수 $f(x)=x^3-2x^2+kx+3$이 열린구간 $(-2,\,1)$에서 극댓값과 극솟값을 모두 가질 때, 실수 $k$의 값의 범위를 구해 보자.`,
+a:R`$1\lt k\lt \frac43$`,
+sol:R`<p>방정식 $f'(x)=3x^2-4x+k=0$이 $(-2,1)$에서 서로 다른 두 실근을 가져야 한다.</p><p>① $\frac D4=4-3k>0$ 에서 $k\lt \frac43$ ② 축 $x=\frac23$은 구간 안에 있음 ③ $f'(-2)=20+k>0$ 에서 $k>-20$ ④ $f'(1)=k-1>0$ 에서 $k>1$</p><p>∴ $1\lt k\lt \frac43$</p>`},
+
+/* ===== Ⅱ-6. 함수의 그래프 ===== */
+{s:'d6',n:'1',q:R`함수 $f(x)=2x^3+3x^2+2$의 증가와 감소를 나타낸 표를 완성하고, 함수 $y=f(x)$의 그래프의 개형을 그리시오.`,
+a:R`$x$: $\cdots,\ -1,\ \cdots,\ 0,\ \cdots$ / $f'(x)$: $+,\ 0,\ -,\ 0,\ +$ / $f(x)$: ↗, 극대 $3$, ↘, 극소 $2$, ↗`,
+sol:R`<p>$f'(x)=6x^2+6x=6x(x+1)$ 이므로 $f'(x)=0$ 에서 $x=-1$ 또는 $x=0$</p><p>$f(-1)=-2+3+2=3$ (극댓값), $f(0)=2$ (극솟값)</p><p>그래프는 왼쪽 아래에서 올라와 점 $(-1,3)$에서 극대, 점 $(0,2)$에서 극소(=$y$절편)가 되고 다시 증가하는 삼차함수 모양이다.</p>`},
+{s:'d6',n:'2',q:R`닫힌구간 $[-2,\,0]$에서 함수 $f(x)=2x^3-6x^2-18x+a$의 최솟값이 $-1$일 때, 함수 $f(x)$의 최댓값을 구하시오. (단, $a$는 상수)`,
+a:R`$13$`,
+sol:R`<p>$f'(x)=6(x-3)(x+1)$, 구간 안의 임계점은 $x=-1$</p><p>$f(-2)=-4+a,\ f(-1)=10+a,\ f(0)=a$ 이므로 최솟값 $-4+a=-1$, $a=3$</p><p>최댓값 $f(-1)=13$</p>`},
+{s:'d6',n:'3',q:R`다음 명제가 참이 되도록 하는 두 실수 $a,\ b$에 대하여 $b-a$의 최솟값을 구하시오. (단, $a\lt b$)<div class="cond">$0\le x\le3$인 모든 실수 $x$에 대하여 $a\le2x^3-3x^2-12x+5\le b$이다.</div>`,
+a:R`$20$`,
+sol:R`<p>$g(x)=2x^3-3x^2-12x+5$, $g'(x)=6(x-2)(x+1)$</p><p>$g(0)=5,\ g(2)=-15,\ g(3)=-4$ 이므로 $[0,3]$에서 최댓값 $5$, 최솟값 $-15$</p><p>$a\le-15,\ b\ge5$ 이므로 $b-a$의 최솟값은 $20$</p>`},
+{s:'d6',n:'4',q:R`닫힌구간 $[1,\,4]$에서 함수 $f(x)=x^3-3x^2+k$의 최댓값을 $M$, 최솟값을 $m$이라 하자. $M+m=30$일 때, 상수 $k$의 값을 구하시오.`,
+a:R`$k=9$`,
+sol:R`<p>$f'(x)=3x(x-2)$: $f(1)=k-2,\ f(2)=k-4,\ f(4)=k+16$</p><p>$M=k+16,\ m=k-4$ 이므로 $2k+12=30$, $k=9$</p>`},
+{s:'d6',n:'5',q:R`밑면의 반지름의 길이가 $5\,\text{cm}$이고 높이가 $10\,\text{cm}$인 원뿔에 내접하는 원기둥 중에서 부피가 최대인 원기둥의 밑면의 반지름의 길이를 구하시오.`,
+a:R`$\frac{10}{3}\,\text{cm}$`,
+sol:R`<p>원기둥의 반지름을 $r$, 높이를 $h$라 하면 닮음에 의해 $\dfrac{10-h}{10}=\dfrac r5$, $h=10-2r\ (0\lt r\lt 5)$</p><p>$V(r)=\pi r^2(10-2r)=\pi(10r^2-2r^3)$, $V'(r)=\pi(20r-6r^2)=0$ 에서 $r=\frac{10}{3}$</p><p>$r=\frac{10}{3}$의 좌우에서 $V'$의 부호가 $+$에서 $-$로 바뀌므로 최대</p>`},
+{s:'d6',n:'생각',q:R`경제학 이론에 따르면 경제가 최고의 호황기일 때는 고용 함수 $E(t)$가 최댓값을 가질 때라고 한다. 어느 나라에서 2022년 1월부터 24개월 동안 조사한 고용 함수 $E(t)$의 도함수 $y=E'(t)$의 그래프가 다음과 같다면 경제의 최고 호황기는 몇 년 몇 월인지 구하시오. (단, $E(0)\lt E(17)$)
+<svg viewBox="0 0 380 150" style="width:100%;max-width:420px;display:block;margin:8px 0" aria-label="E'(t)의 그래프"><path d="M10 70H370M20 140V8" stroke="currentColor" stroke-width="1.5" opacity=".6"/><path d="M20 70 C24 115 30 118 34 115 C50 110 64 90 76 70 C95 35 112 20 132 20 C155 20 185 70 202 70 C220 70 238 25 258 25 C285 25 310 45 328 70 C340 90 350 110 356 120" fill="none" stroke="var(--teal)" stroke-width="3"/><g font-size="12" fill="currentColor" text-anchor="middle"><text x="34" y="62">1</text><text x="76" y="86">4</text><text x="132" y="86">8</text><text x="202" y="86">13</text><text x="258" y="86">17</text><text x="328" y="62">22</text><text x="356" y="62">24</text><text x="345" y="140">t(개월)</text><text x="290" y="16">y=E'(t)</text></g></svg>
+<span class="pg">그래프: $t=4$ 전까지 음수, $4\lt t\lt 22$에서 양수($t=13$에서 $x$축에 접함), $t>22$에서 음수</span>`,
+a:R`2023년 11월 ($t=22$)`,
+sol:R`<p>$E'(t)$의 부호: $0\lt t\lt 4$에서 $-$, $4\lt t\lt 22$에서 $+$ ($t=13$은 접할 뿐 부호 변화 없음), $22\lt t\lt 24$에서 $-$</p><p>따라서 $E(t)$는 $t=4$까지 감소, $t=22$까지 증가, 이후 감소하므로 최댓값 후보는 $E(0)$과 $E(22)$</p><p>$E(0)\lt E(17)\lt E(22)$ 이므로 $t=22$일 때 최대. 2022년 1월로부터 22개월 후는 <b>2023년 11월</b></p>`},
+
+/* ===== Ⅱ-7. 방정식과 부등식에의 활용 ===== */
+{s:'d7',n:'1',q:R`방정식 $x^3-12x=a$가 서로 다른 세 실근을 갖도록 하는 실수 $a$의 값의 범위를 구하시오.`,
+a:R`$-16\lt a\lt 16$`,
+sol:R`<p>$g(x)=x^3-12x$, $g'(x)=3(x+2)(x-2)$: 극댓값 $g(-2)=16$, 극솟값 $g(2)=-16$</p><p>직선 $y=a$가 세 점에서 만나야 하므로 $-16\lt a\lt 16$</p>`},
+{s:'d7',n:'2',q:R`$x$에 대한 방정식 $x^3+\frac32x^2=6x+n$이 서로 다른 두 개의 음의 실근과 한 개의 양의 실근을 갖도록 하는 모든 정수 $n$의 값의 합을 구하시오.`,
+a:R`$45$`,
+sol:R`<p>$g(x)=x^3+\frac32x^2-6x$, $g'(x)=3(x+2)(x-1)$: 극댓값 $g(-2)=10$, 극솟값 $g(1)=-\frac72$, $g(0)=0$</p><p>$y=n$과 $y=g(x)$의 교점이 음수 쪽에 2개, 양수 쪽에 1개이려면 $0\lt n\lt 10$</p><p>정수 $n=1,2,\dots,9$ 의 합 $45$</p>`},
+{s:'d7',n:'3',q:R`실수 $t$에 대하여 직선 $y=t$와 곡선 $y=|x^3-3x-1|$이 만나는 서로 다른 점의 개수를 $f(t)$라 할 때, $f(1)+f(2)+f(3)$의 값을 구하시오.`,
+a:R`$12$`,
+sol:R`<p>$h(x)=x^3-3x-1$: 극댓값 $h(-1)=1$, 극솟값 $h(1)=-3$</p><p>$y=|h(x)|$의 그래프는 $x=-1$에서 높이 $1$, $x=1$에서 높이 $3$인 봉우리를 갖고 양 끝은 무한히 올라간다.</p><p>$f(1)=5$ (높이 1 봉우리에 접함), $f(2)=4$, $f(3)=3$ (높이 3 봉우리에 접함) &nbsp;∴ 합 $12$</p>`},
+{s:'d7',n:'4',q:R`최고차항의 계수가 $1$인 삼차함수 $f(x)$가 다음 조건을 만족시킬 때, $f(1)$의 값을 구하시오.<div class="cond">㈎ $\displaystyle\lim_{x\to0}\frac{f(x)-4}{x}=0$<br>㈏ 곡선 $y=f(x)$와 $x$축과의 교점의 개수는 $2$이다.</div>`,
+a:R`$2$`,
+sol:R`<p>㈎에서 $f(0)=4,\ f'(0)=0$ 이므로 $f(x)=x^3+ax^2+4$</p><p>$f'(x)=x(3x+2a)$, 극값은 $f(0)=4$와 $f\!\left(-\frac{2a}{3}\right)=\frac{4a^3}{27}+4$</p><p>㈏에서 극값 중 하나가 $0$이어야 하므로 $\frac{4a^3}{27}+4=0$, $a=-3$</p><p>$f(x)=x^3-3x^2+4$ &nbsp;∴ $f(1)=2$</p>`},
+{s:'d7',n:'5',q:R`모든 실수 $x$에 대하여 부등식 $x^4+32x+k>0$이 성립하도록 하는 정수 $k$의 최솟값을 구하시오.`,
+a:R`$49$`,
+sol:R`<p>$g(x)=x^4+32x+k$, $g'(x)=4(x^3+8)=4(x+2)(x^2-2x+4)$</p><p>최솟값 $g(-2)=16-64+k=k-48>0$ 에서 $k>48$ &nbsp;∴ 정수 $k$의 최솟값 $49$</p>`},
+{s:'d7',n:'6',q:R`$x\ge a$일 때, 부등식 $x^3-3x+2\ge0$이 성립하도록 하는 실수 $a$의 최솟값을 구하시오.`,
+a:R`$-2$`,
+sol:R`<p>$x^3-3x+2=(x-1)^2(x+2)\ge0$ 은 $x\ge-2$일 때 성립하고 $x\lt -2$이면 음수이다.</p><p>따라서 $a\ge-2$, 최솟값은 $-2$</p>`},
+{s:'d7',n:'생각',q:R`함수 $f(x)=-x^3+3x^2+5x$에 대하여 점 $(0,\,a)$에서 곡선 $y=f(x)$에 서로 다른 세 접선을 그을 수 있도록 하는 실수 $a$의 값의 범위를 구하려고 한다.<br>⑴ 접점의 좌표를 $(t,\,f(t))$로 놓고 접선의 방정식을 구하시오.<br>⑵ ⑴에서 구한 식과 점 $(0,\,a)$가 접선 위의 점임을 이용하여 $t$에 대한 삼차방정식을 구하시오.<br>⑶ ⑵에서 구한 삼차방정식이 서로 다른 세 실근을 갖도록 하는 실수 $a$의 값의 범위를 구하시오.`,
+a:R`⑴ $y=(-3t^2+6t+5)(x-t)-t^3+3t^2+5t$ &nbsp; ⑵ $2t^3-3t^2-a=0$ &nbsp; ⑶ $-1\lt a\lt 0$`,
+sol:R`<p>⑴ $f'(t)=-3t^2+6t+5$ 이므로 $y=(-3t^2+6t+5)(x-t)-t^3+3t^2+5t$</p><p>⑵ $x=0,\ y=a$ 대입: $a=3t^3-6t^2-5t-t^3+3t^2+5t=2t^3-3t^2$</p><p>⑶ $g(t)=2t^3-3t^2$, $g'(t)=6t(t-1)$: 극댓값 $g(0)=0$, 극솟값 $g(1)=-1$ &nbsp;∴ $-1\lt a\lt 0$</p>`},
+
+/* ===== Ⅱ-8. 속도와 가속도 ===== */
+{s:'d8',n:'1',q:R`수직선 위를 움직이는 점 P의 시각 $t$에서의 위치 $x$가 $x=-t^2+15t+10$일 때, $t=2$에서의 속도와 가속도를 구하시오.`,
+a:R`속도 $11$, 가속도 $-2$`,
+sol:R`<p>$v=\frac{dx}{dt}=-2t+15$, $a=\frac{dv}{dt}=-2$</p><p>$t=2$에서 속도 $11$, 가속도 $-2$</p>`},
+{s:'d8',n:'2',q:R`원점을 출발하여 수직선 위를 움직이는 점 P의 시각 $t$에서의 위치 $x$가 $x=t^3-6t^2+9t$이다. 다음의 경우 점 P의 가속도를 구하시오.<br>⑴ 점 P의 속도가 처음으로 $0$이 되는 순간<br>⑵ 점 P가 출발 후 다시 원점을 지나는 순간`,
+a:R`⑴ $-6$ &nbsp; ⑵ $6$`,
+sol:R`<p>$v=3t^2-12t+9=3(t-1)(t-3)$, $a=6t-12$</p><p>⑴ 처음 $v=0$인 $t=1$: $a=-6$</p><p>⑵ $x=t(t-3)^2=0$ 에서 $t=3$: $a=6$</p>`},
+{s:'d8',n:'3',q:R`원점을 출발하여 수직선 위를 움직이는 두 점 P, Q의 시각 $t$에서의 위치가 각각 $f(t)=\frac12t^2-2t,\ g(t)=t^2-6t$일 때, 두 점 P, Q가 서로 반대 방향으로 움직이는 $t$의 값의 범위를 구하시오.`,
+a:R`$2\lt t\lt 3$`,
+sol:R`<p>속도 $f'(t)=t-2$, $g'(t)=2t-6$. 반대 방향이면 두 속도의 곱이 음수</p><p>$(t-2)(2t-6)\lt 0$ &nbsp;∴ $2\lt t\lt 3$</p>`},
+{s:'d8',n:'4',q:R`지상 $80\,\text{m}$에서 떨어뜨린 물체의 $t$초 후의 지면으로부터의 높이를 $x\,\text{m}$라 하면 $x=80-5t^2\ (0\le t\le4)$인 관계가 성립한다고 한다. 물체가 지면에 떨어지는 순간의 속도와 가속도를 구하시오.`,
+a:R`속도 $-40\,\text{m/s}$, 가속도 $-10\,\text{m/s}^2$`,
+sol:R`<p>$x=0$ 에서 $t=4$</p><p>$v=-10t$, $a=-10$ 이므로 $t=4$에서 속도 $-40\,\text{m/s}$, 가속도 $-10\,\text{m/s}^2$</p>`},
+{s:'d8',n:'5',q:R`좌표평면 위의 점 $(0,\,5)$에 있는 광원 A에 의하여 직선 $y=3$ 위를 움직이는 물체 B의 $x$축에 생기는 그림자를 C라 하자. 시각 $t$에서의 물체 B의 위치가 $(t^2-2t+3,\ 3)$이라 할 때, 물체 B가 점 $(2,\,3)$을 지나는 순간 그림자 C의 속도와 가속도를 구하시오.<br><span class="pg">(그림: A$(0,5)$에서 B를 지나는 직선이 $x$축과 만나는 점이 C)</span>`,
+a:R`속도 $0$, 가속도 $5$`,
+sol:R`<p>B의 $x$좌표를 $b$, C의 $x$좌표를 $c$라 하면 닮음에 의해 $\dfrac{c}{b}=\dfrac52$, $c=\frac52(t^2-2t+3)$</p><p>속도 $\frac{dc}{dt}=5(t-1)$, 가속도 $5$</p><p>$t^2-2t+3=2$ 에서 $t=1$ 이므로 속도 $0$, 가속도 $5$</p>`},
+{s:'d8',n:'생각',q:R`키가 $1.8\,\text{m}$인 도현이는 높이가 $3\,\text{m}$인 가로등의 바로 아래에서 출발하여 일직선으로 $1.4\,\text{m/s}$의 속도로 걸어가고 있다.<br>⑴ 도현이가 출발 후 $t$초 동안 걸은 거리를 $t$로 나타내시오.<br>⑵ 가로등의 바로 아래에서부터 도현이의 그림자 끝까지의 거리를 $x\,\text{m}$라 할 때, $x$를 $t$로 나타내시오.<br>⑶ 도현이의 그림자 끝이 움직이는 속도를 구하시오.`,
+a:R`⑴ $1.4t\,\text{m}$ &nbsp; ⑵ $x=3.5t$ &nbsp; ⑶ $3.5\,\text{m/s}$`,
+sol:R`<p>⑴ $1.4t\,\text{m}$</p><p>⑵ 닮음에 의해 $3:1.8=x:(x-1.4t)$, $3x-4.2t=1.8x$, $x=3.5t$</p><p>⑶ $\frac{dx}{dt}=3.5$ 이므로 $3.5\,\text{m/s}$</p>`},
+
+/* ===== Ⅱ 스스로 마무리하기 ===== */
+{s:'d9',n:'01',q:R`함수 $f(x)=x^2-4x+1$에서 $x$의 값이 $1$에서 $2$까지 변할 때의 평균변화율과 $x=a$에서의 미분계수 $f'(a)$가 같을 때, 상수 $a$의 값은?`,c:['\\frac12','1','\\frac32','2','\\frac52'],
+a:R`③ $\frac32$`,sol:R`<p>평균변화율 $f(2)-f(1)=-3-(-2)=-1$, $f'(a)=2a-4=-1$ &nbsp;∴ $a=\frac32$</p>`},
+{s:'d9',n:'02',q:R`함수 $f(x)=x^3+x+5$일 때, $\displaystyle\lim_{h\to0}\frac{f(1+2h)-f(1-h)}{h}$의 값은?`,c:['3','4','6','8','12'],
+a:R`⑤ $12$`,sol:R`<p>극한값 $=2f'(1)+f'(1)=3f'(1)$, $f'(x)=3x^2+1$ 이므로 $3\times4=12$</p>`},
+{s:'d9',n:'03',q:R`다항함수 $f(x)$가 $f(1)=3,\ f'(1)=2$를 만족시킬 때, $\displaystyle\lim_{x\to1}\frac{x^2f(1)-f(x^2)}{x-1}$의 값은?`,c:['-2','-1','0','1','2'],
+a:R`⑤ $2$`,sol:R`<p>$\dfrac{f(1)(x^2-1)-\{f(x^2)-f(1)\}}{x-1}=f(1)(x+1)-\dfrac{f(x^2)-f(1)}{x^2-1}(x+1)$</p><p>$\to 3\times2-2\times2=2$</p>`},
+{s:'d9',n:'04',q:R`함수 $f(x)=\begin{cases}x^2+ax+2 & (x\lt 1)\\ 4x+b & (x\ge1)\end{cases}$ 가 $x=1$에서 미분가능할 때, $f'(-1)+f(2)$의 값은? (단, $a,b$는 상수)`,c:['6','7','8','9','10'],
+a:R`④ $9$`,sol:R`<p>연속: $3+a=4+b$, 미분계수: $2+a=4$ 에서 $a=2,\ b=1$</p><p>$f'(-1)=-2+2=0$, $f(2)=9$ &nbsp;∴ $9$</p>`},
+{s:'d9',n:'05',q:R`두 다항함수 $f(x),\ g(x)$가 $\displaystyle\lim_{x\to1}\frac{f(x)-2}{x-1}=1,\ \lim_{x\to1}\frac{g(x)+3}{x-1}=4$를 만족시킬 때, $\displaystyle\lim_{x\to1}\frac{f(x)g(x)-f(1)g(1)}{x-1}$의 값은?`,c:['1','2','3','4','5'],
+a:R`⑤ $5$`,sol:R`<p>$f(1)=2,\ f'(1)=1,\ g(1)=-3,\ g'(1)=4$</p><p>구하는 값은 $\{f(x)g(x)\}'_{x=1}=f'(1)g(1)+f(1)g'(1)=-3+8=5$</p>`},
+{s:'d9',n:'06',q:R`곡선 $y=x^3-x+7$의 접선 중에서 직선 $y=2x+3$과 평행한 두 접선 사이의 거리는?`,c:['\\frac{\\sqrt5}{5}','\\frac{2\\sqrt5}{5}','\\frac{3\\sqrt5}{5}','\\frac{4\\sqrt5}{5}','\\sqrt5'],
+a:R`④ $\frac{4\sqrt5}{5}$`,sol:R`<p>$3x^2-1=2$ 에서 $x=\pm1$. 접선: $y=2x+5$ ($x=1$), $y=2x+9$ ($x=-1$)</p><p>평행한 두 직선 사이 거리 $\dfrac{|9-5|}{\sqrt{2^2+1}}=\dfrac{4\sqrt5}{5}$</p>`},
+{s:'d9',n:'07',q:R`점 $(1,\,-1)$에서 곡선 $y=x^2-5x+7$에 그은 서로 다른 두 접선을 $l_1,\ l_2$라 할 때, 두 직선 $l_1,\ l_2$의 기울기의 합은?`,c:['-6','-7','-8','-9','-10'],
+a:R`① $-6$`,sol:R`<p>접점 $(t,\ t^2-5t+7)$, 접선 $y=(2t-5)(x-t)+t^2-5t+7$ 이 $(1,-1)$을 지나므로</p><p>$-1=(2t-5)(1-t)+t^2-5t+7$, 정리하면 $t^2-2t-3=0$, $t=3$ 또는 $t=-1$</p><p>기울기 $1,\ -7$ 의 합 $-6$</p>`},
+{s:'d9',n:'08',q:R`두 곡선 $y=x^3+x^2,\ y=x^2+3x-2$의 교점 $(a,\,b)$에서의 접선이 서로 같을 때, $a+b$의 값은?`,c:['1','2','3','4','5'],
+a:R`③ $3$`,sol:R`<p>교점: $x^3-3x+2=(x-1)^2(x+2)=0$ 에서 $x=1$ 또는 $-2$</p><p>기울기가 같아야 하므로 $3x^2+2x=2x+3$, $x=\pm1$ → 공통으로 $a=1$, $b=2$ &nbsp;∴ $3$</p>`},
+{s:'d9',n:'09',q:R`다항함수 $f(x)$가 다음 조건을 만족시킬 때, $f(3)$의 최댓값은?<div class="cond">㈎ $f(-2)=1$<br>㈏ $-2\lt x\lt 3$인 모든 실수 $x$에 대하여 $f'(x)\le2$이다.</div>`,c:['11','12','13','14','15'],
+a:R`① $11$`,sol:R`<p>평균값 정리: $\dfrac{f(3)-f(-2)}{5}=f'(c)\le2$ 인 $c\in(-2,3)$ 존재</p><p>$f(3)\le1+10=11$ (등호: $f(x)=2x+5$)</p>`},
+{s:'d9',n:'10',q:R`함수 $f(x)=2x^3-4x^2+ax$가 역함수를 갖도록 하는 정수 $a$의 최솟값은?`,c:['1','2','3','4','5'],
+a:R`③ $3$`,sol:R`<p>역함수를 가지려면 증가함수: $f'(x)=6x^2-8x+a\ge0$</p><p>$\frac D4=16-6a\le0$, $a\ge\frac83$ &nbsp;∴ 정수 $a$의 최솟값 $3$</p>`},
+{s:'d9',n:'11',q:R`정의역이 $\{x\mid x\ge a\}$인 함수 $f(x)=x^4-4x^3+2$가 다음 조건을 만족시키도록 하는 실수 $a$의 최솟값은?<div class="cond">정의역에 속하는 임의의 서로 다른 두 실수 $x_1,\ x_2$에 대하여 $(x_1-x_2)\{f(x_1)-f(x_2)\}>0$이다.</div>`,c:['1','2','3','4','5'],
+a:R`③ $3$`,sol:R`<p>조건은 $f(x)$가 정의역에서 증가함수라는 뜻이다.</p><p>$f'(x)=4x^2(x-3)$ 은 $0\lt x\lt 3$에서 음수이므로 $x\ge3$에서만 증가 &nbsp;∴ $a$의 최솟값 $3$</p>`},
+{s:'d9',n:'12',q:R`함수 $f(x)=x^3+ax^2+4x-3$이 극값을 갖도록 하는 자연수 $a$의 최솟값은?`,c:['1','2','3','4','5'],
+a:R`④ $4$`,sol:R`<p>$f'(x)=3x^2+2ax+4=0$ 이 서로 다른 두 실근: $\frac D4=a^2-12>0$, $a>2\sqrt3\approx3.46$</p><p>자연수 $a$의 최솟값 $4$</p>`},
+{s:'d9',n:'13',q:R`최고차항의 계수가 $1$인 삼차함수 $f(x)$의 도함수 $y=f'(x)$의 그래프가 다음 그림과 같다. 함수 $f(x)$의 극댓값과 극솟값의 합이 $\frac12$일 때, $f(-1)$의 값은?
+<svg viewBox="0 0 170 120" style="width:170px;display:block;margin:8px 0" aria-label="f'(x)의 그래프"><path d="M0 60H170M100 115V5" stroke="currentColor" stroke-width="1.5" opacity=".6"/><path d="M0 25Q80 185 160 25" fill="none" stroke="var(--teal)" stroke-width="3"/><g font-size="12" fill="currentColor"><text x="10" y="54">-2</text><text x="142" y="54">1</text><text x="104" y="14">y=f'(x)</text><text x="88" y="74">O</text></g></svg>`,c:['\\frac12','\\frac32','\\frac52','\\frac72','\\frac92'],
+a:R`④ $\frac72$`,sol:R`<p>$f'(x)=3(x+2)(x-1)$ 이므로 $f(x)=x^3+\frac32x^2-6x+C$</p><p>극댓값 $f(-2)=10+C$, 극솟값 $f(1)=-\frac72+C$, 합 $\frac{13}{2}+2C=\frac12$ 에서 $C=-3$</p><p>$f(-1)=-1+\frac32+6-3=\frac72$</p>`},
+{s:'d9',n:'14',q:R`함수 $f(x)=x^3+ax^2+b$에 대하여 $f'(1)=7$이고, 닫힌구간 $[-1,\,3]$에서 함수 $f(x)$의 최댓값이 $40$일 때, $a+b$의 값은? (단, $a,b$는 상수)`,c:['-1','-2','-3','-4','-5'],
+a:R`③ $-3$`,sol:R`<p>$f'(1)=3+2a=7$, $a=2$. $f'(x)=x(3x+4)$, 구간 안 임계점 $x=0$</p><p>$f(-1)=1+b,\ f(0)=b,\ f(3)=45+b$ → 최댓값 $45+b=40$, $b=-5$ &nbsp;∴ $a+b=-3$</p>`},
+{s:'d9',n:'15',q:R`함수 $f(x)=x(x-3)^2$에 대하여 곡선 $y=f(x)$ 위의 점 $P(t,\,f(t))\ (0\lt t\lt 3)$에서 $x$축에 내린 수선의 발을 Q라 하자. 삼각형 OQP의 넓이의 최댓값은? (단, O는 원점)`,c:['\\frac{81}{32}','\\frac{81}{16}','\\frac{25}{8}','\\frac{15}{4}','\\frac92'],
+a:R`① $\frac{81}{32}$`,sol:R`<p>넓이 $S(t)=\frac12\,t\,f(t)=\frac12t^2(t-3)^2=\frac12\{t(3-t)\}^2$</p><p>$0\lt t\lt 3$에서 $t(3-t)$의 최댓값은 $t=\frac32$일 때 $\frac94$ &nbsp;∴ 최댓값 $\frac12\times\frac{81}{16}=\frac{81}{32}$</p>`},
+{s:'d9',n:'16',q:R`두 곡선 $y=x^3-2x^2+x+3,\ y=x^2+x+a$가 서로 다른 세 점에서 만나도록 하는 모든 정수 $a$의 개수는?`,c:['1','2','3','4','5'],
+a:R`③ $3$`,sol:R`<p>$x^3-3x^2+3=a$. $h(x)=x^3-3x^2+3$, $h'(x)=3x(x-2)$: 극댓값 $h(0)=3$, 극솟값 $h(2)=-1$</p><p>$-1\lt a\lt 3$ → 정수 $0,1,2$: $3$개</p>`},
+{s:'d9',n:'17',q:R`$x$에 대한 방정식 $3x^4-8x^3-6x^2+24x=k$가 서로 다른 4개의 실근을 갖도록 하는 모든 정수 $k$의 개수는?`,c:['1','2','3','4','5'],
+a:R`④ $4$`,sol:R`<p>$h(x)=3x^4-8x^3-6x^2+24x$, $h'(x)=12(x+1)(x-1)(x-2)$</p><p>극솟값 $h(-1)=-19$, 극댓값 $h(1)=13$, 극솟값 $h(2)=8$</p><p>네 실근: $8\lt k\lt 13$ → $9,10,11,12$: $4$개</p>`},
+{s:'d9',n:'18',q:R`$x$에 대한 방정식 $x^3-12x+5=k$가 서로 다른 두 개의 양의 실근과 한 개의 음의 실근을 갖도록 하는 정수 $k$의 최댓값과 최솟값의 합은?`,c:['-6','-7','-8','-9','-10'],
+a:R`① $-6$`,sol:R`<p>$h(x)=x^3-12x+5$: 극댓값 $h(-2)=21$, 극솟값 $h(2)=-11$, $h(0)=5$</p><p>양의 근 2개, 음의 근 1개: $-11\lt k\lt 5$ → 정수 최댓값 $4$, 최솟값 $-10$ &nbsp;∴ $-6$</p>`},
+{s:'d9',n:'19',q:R`두 함수 $f(x)=2x^3-24x+a,\ g(x)=-3x^2+12x+3$이 닫힌구간 $[-1,\,3]$에서 $f(x)>g(x)$를 만족시킬 때, 정수 $a$의 최솟값은?`,c:['46','47','48','49','50'],
+a:R`③ $48$`,sol:R`<p>$h(x)=f(x)-g(x)=2x^3+3x^2-36x+a-3$, $h'(x)=6(x+3)(x-2)$</p><p>$[-1,3]$에서 최솟값 $h(2)=a-47>0$ &nbsp;∴ 정수 $a$의 최솟값 $48$</p>`},
+{s:'d9',n:'20',q:R`수직선 위를 움직이는 두 점 P, Q의 시각 $t$에서의 위치는 $f(t)=\frac13t^3+4t-\frac53,\ g(t)=2t^2-7$이다. 두 점 P, Q의 속도가 같아지는 시각을 $a$, 그 순간 두 점 P, Q 사이의 거리를 $b$라 할 때, $a+b$의 값은?`,c:['10','11','12','13','14'],
+a:R`① $10$`,sol:R`<p>$t^2+4=4t$ 에서 $t=2=a$</p><p>$f(2)=\frac83+8-\frac53=9$, $g(2)=1$, $b=8$ &nbsp;∴ $a+b=10$</p>`},
+{s:'d9',n:'21',q:R`원점에서 출발하여 수직선 위를 움직이는 점 P의 시각 $t$에서의 속도 $v(t)$의 그래프가 다음 그림과 같다. 보기에서 옳은 것만을 있는 대로 고른 것은? (단, $v(t)$는 미분가능한 함수)
+<svg viewBox="0 0 260 120" style="width:100%;max-width:300px;display:block;margin:8px 0" aria-label="v(t)의 그래프"><path d="M20 40H258M30 115V2" stroke="currentColor" stroke-width="1.5" opacity=".6"/><path d="M30 40C40 60 50 70 60 70C75 70 85 55 95 40C105 25 115 20 125 20C135 20 142 30 150 40C170 75 185 100 200 100C215 100 225 70 235 40C240 25 244 10 248 0" fill="none" stroke="var(--teal)" stroke-width="3"/><path d="M60 40V70M125 40V20M200 40V100" stroke="currentColor" stroke-dasharray="3 3" opacity=".5"/><g font-size="12" font-style="italic" fill="currentColor" text-anchor="middle"><text x="60" y="34">a</text><text x="95" y="54">b</text><text x="125" y="54">c</text><text x="150" y="54">d</text><text x="200" y="34">e</text><text x="236" y="54">f</text><text x="20" y="54">O</text></g></svg>
+<div class="cond">ㄱ. $0\lt t\lt f$에서 점 P의 속도가 최대가 되는 순간은 $t=c$일 때이다.<br>ㄴ. $0\lt t\lt f$에서 점 P는 운동 방향을 3번 바꾼다.<br>ㄷ. $0\lt t\lt f$에서 점 P의 가속도가 $0$이 되는 순간은 3번이다.</div>`,c:['ㄱ','ㄷ','ㄱ,\\ ㄷ','ㄴ,\\ ㄷ','ㄱ,\\ ㄴ,\\ ㄷ'],
+a:R`③ ㄱ, ㄷ`,sol:R`<p>ㄱ. $0\lt t\lt f$에서 $v(t)$가 가장 큰 곳은 $t=c$ (참)</p><p>ㄴ. 운동 방향은 $v$의 부호가 바뀌는 $t=b,\ d$에서만 바뀌므로 2번 (거짓)</p><p>ㄷ. 가속도 $v'(t)=0$ 인 순간은 $t=a,\ c,\ e$ 로 3번 (참)</p>`},
+{s:'d9',n:'22',q:R`<span class="pg">[서술형]</span> 다항함수 $f(x)$가 다음 조건을 만족시킬 때, 함수 $f(x)$의 극댓값과 극솟값의 합을 구하시오.<div class="cond">㈎ $\displaystyle\lim_{x\to\infty}\frac{f(x)-x^3}{2x^2}=3$<br>㈏ 곡선 $y=f(x)$는 점 $(1,\,f(1))$에서 $x$축과 접한다.</div>`,
+a:R`$108$`,sol:R`<p>㈎에서 $f(x)=x^3+6x^2+px+q$ 꼴</p><p>㈏에서 $f(1)=0,\ f'(1)=0$ 이므로 $f(x)=(x-1)^2(x+r)$, $x^2$의 계수 $r-2=6$, $r=8$</p><p>$f'(x)=(x-1)(3x+15)$: 극댓값 $f(-5)=36\times3=108$, 극솟값 $f(1)=0$ &nbsp;∴ 합 $108$</p>`},
+{s:'d9',n:'23',q:R`<span class="pg">[서술형]</span> 점 $(1,\,k)$를 지나고 곡선 $y=x^3+6x^2+4$에 접하는 서로 다른 직선의 개수가 $2$가 되도록 하는 모든 실수 $k$의 값의 합을 구하시오.`,
+a:R`$-5$`,sol:R`<p>접점 $(t,\ t^3+6t^2+4)$에서의 접선 $y=(3t^2+12t)(x-t)+t^3+6t^2+4$ 가 $(1,k)$를 지나면</p><p>$k=-2t^3-3t^2+12t+4=h(t)$, $h'(t)=-6(t+2)(t-1)$: 극솟값 $h(-2)=-16$, 극댓값 $h(1)=11$</p><p>$t$의 값이 2개(접선 2개)인 경우는 $k=-16$ 또는 $k=11$ &nbsp;∴ 합 $-5$</p>`},
+{s:'d9',n:'24',q:R`<span class="pg">[서술형]</span> $x$에 대한 사차방정식 $2x^4-4x^2+2=t$의 서로 다른 실근의 개수를 $f(t)$라 하자. 함수 $f(t)$는 $t=a$에서 미분가능하지 않을 때, 모든 실수 $a$의 값의 합을 구하시오.`,
+a:R`$2$`,sol:R`<p>$y=2x^4-4x^2+2=2(x^2-1)^2$: 극솟값 $0$ ($x=\pm1$), 극댓값 $2$ ($x=0$)</p><p>$f(t)=0\ (t\lt 0),\ 2\ (t=0),\ 4\ (0\lt t\lt 2),\ 3\ (t=2),\ 2\ (t>2)$</p><p>불연속인 $t=0,\ 2$에서 미분가능하지 않으므로 합 $2$</p>`},
+{s:'d9',n:'25',q:R`<span class="pg">[서술형]</span> 최고차항의 계수가 $1$인 삼차함수 $f(x)$가 다음 조건을 만족시킬 때, $f(1)$의 값을 구하시오.<div class="cond">㈎ 모든 실수 $x$에 대하여 $f(-x)=-f(x)$이다.<br>㈏ 방정식 $|f(x)|=2$의 서로 다른 실근의 개수는 $4$이다.</div>`,
+a:R`$-2$`,sol:R`<p>$f(x)=x^3+px$. $p\ge0$이면 증가함수라 $|f(x)|=2$의 근은 2개뿐이므로 $p\lt 0$</p><p>$f(x)=2$와 $f(x)=-2$의 근의 개수는 같으므로 각각 2개 → 극댓값이 $2$</p><p>$p=-3s^2$ 이라 하면 극댓값 $f(-s)=2s^3=2$, $s=1$, $f(x)=x^3-3x$ &nbsp;∴ $f(1)=-2$</p>`}
+];
+
+const PS=[
+/* ===== 1. 부정적분 ===== */
+{s:'s1',t:'c',n:'1',q:R`다음 부정적분을 구하시오.<br>⑴ $\displaystyle\int(-3x^2)\,dx$ &nbsp;&nbsp; ⑵ $\displaystyle\int 5x^4\,dx$`,
+a:R`⑴ $-x^3+C$ &nbsp; ⑵ $x^5+C$ (단, $C$는 적분상수)`,
+sol:R`<p>⑴ $(-x^3)'=-3x^2$ 이므로 $\displaystyle\int(-3x^2)\,dx=-x^3+C$</p><p>⑵ $(x^5)'=5x^4$ 이므로 $\displaystyle\int 5x^4\,dx=x^5+C$</p>`},
+{s:'s1',t:'c',n:'2',q:R`다음 등식을 만족시키는 함수 $f(x)$를 구하시오. (단, $C$는 적분상수)<br>⑴ $\displaystyle\int f(x)\,dx=x^3-2x+C$<br>⑵ $\displaystyle\int f(x)\,dx=-3x^4+x^2+2x+C$`,
+a:R`⑴ $f(x)=3x^2-2$ &nbsp; ⑵ $f(x)=-12x^3+2x+2$`,
+sol:R`<p>부정적분의 정의에 따라 우변을 미분하면 $f(x)$이다.</p><p>⑴ $f(x)=(x^3-2x+C)'=3x^2-2$</p><p>⑵ $f(x)=(-3x^4+x^2+2x+C)'=-12x^3+2x+2$</p>`},
+{s:'s1',t:'c',n:'3',q:R`함수 $(x-2)^4$의 한 부정적분이 $f(x)$일 때, $f'(3)$의 값을 구하시오.`,
+a:R`$1$`,
+sol:R`<p>$f(x)$가 $(x-2)^4$의 한 부정적분이므로 $f'(x)=(x-2)^4$</p><p>따라서 $f'(3)=(3-2)^4=1$</p>`},
+{s:'s1',t:'c',n:'4',q:R`곡선 $y=f(x)$ 위의 점 $(x,\,y)$에서의 접선의 기울기가 $3x^2$일 때, 함수 $f(x)$에 대하여 구간 $[1,\,4]$에서 평균값 정리를 만족시키는 $c$의 값을 구하시오.`,
+a:R`$c=\sqrt7$`,
+sol:R`<p>$f'(x)=3x^2$ 이므로 $f(x)=x^3+C$ (단, $C$는 적분상수)</p><p>평균값 정리에 의하여 $$\frac{f(4)-f(1)}{4-1}=f'(c),\quad \frac{(64+C)-(1+C)}{3}=21=3c^2$$</p><p>$c^2=7$ 이고 $1\lt c\lt 4$ 이므로 $c=\sqrt7$</p>`},
+{s:'s1',t:'c',n:'5',q:R`함수 $f(x)$가 $$\lim_{h\to0}\frac{f(x+h)-f(x)}{h}=4x^3,\qquad \lim_{h\to0}\frac{f(h)-1}{h}=0$$ 을 만족시킬 때, $f(2)$의 값을 구하시오.`,
+a:R`$17$`,
+sol:R`<p>첫 번째 식은 $f'(x)=4x^3$ 이므로 $f(x)=x^4+C$ (단, $C$는 적분상수)</p><p>두 번째 식에서 $h\to0$일 때 (분모)$\to0$이고 극한값이 존재하므로 (분자)$\to0$, 즉 $f(0)-1=0$ 에서 $f(0)=1$</p><p>$f(0)=C=1$ 이므로 $f(x)=x^4+1$ &nbsp;∴ $f(2)=16+1=17$</p>`},
+{s:'s1',t:'c',n:'6',q:R`지면으로부터 $20\,\text{m}$ 높이에 있던 물체가 떨어지기 시작한 지 $t\ (0\le t\le2)$초 후 지면으로부터의 높이를 $f(t)\,\text{m}$라 하면 $f'(t)=-10t$이다. 이때 $f(1)$의 값을 구하시오.`,
+a:R`$15$ (m)`,
+sol:R`<p>$f(t)=\displaystyle\int(-10t)\,dt=-5t^2+C$ (단, $C$는 적분상수)</p><p>처음 높이가 $20\,\text{m}$ 이므로 $f(0)=C=20$, 즉 $f(t)=-5t^2+20$</p><p>∴ $f(1)=-5+20=15$</p>`},
+{s:'s1',t:'t',n:'생각',q:R`다항함수 $f(x)$에 대하여 $\displaystyle\int\Big\{\frac{d}{dx}f(x)\Big\}dx$와 $\displaystyle\frac{d}{dx}\Big\{\int f(x)\,dx\Big\}$를 비교하려고 한다.<br>⑴ 함수 $f(x)=3x^2$에 대하여 빈칸에 알맞은 식을 구하시오.<br>⑵ 다항함수 $f(x)$에 대하여 두 식의 차이점을 이야기해 보시오.`,
+a:R`⑴ $\displaystyle\int\Big\{\frac{d}{dx}f(x)\Big\}dx=\int 6x\,dx=3x^2+C$, &nbsp; $\displaystyle\frac{d}{dx}\Big\{\int f(x)\,dx\Big\}=\frac{d}{dx}(x^3+C)=3x^2$<br>⑵ 미분한 뒤 적분하면 $f(x)+C$, 적분한 뒤 미분하면 $f(x)$`,
+sol:R`<p>⑴ $\frac{d}{dx}(3x^2)=6x$ 를 적분하면 $3x^2+C$ (단, $C$는 적분상수)</p><p>$\int 3x^2\,dx=x^3+C$ 를 미분하면 상수 $C$가 사라져 $3x^2$</p><p>⑵ 먼저 미분하고 적분하면 원래 함수에 적분상수가 더해진 $f(x)+C$가 되어 원래 함수와 상수만큼 차이가 날 수 있다. 먼저 적분하고 미분하면 적분상수가 미분으로 사라지므로 항상 원래 함수 $f(x)$와 같다.</p>`},
+
+/* ===== 2. 부정적분의 계산 ===== */
+{s:'s2',t:'c',n:'1',q:R`다음 부정적분을 구하시오.<br>⑴ $\displaystyle\int(4x^3+6x^2+2x-5)\,dx$<br>⑵ $\displaystyle\int 2(x^2-1)(x+3)\,dx$`,
+a:R`⑴ $x^4+2x^3+x^2-5x+C$ &nbsp; ⑵ $\frac12x^4+2x^3-x^2-6x+C$`,
+sol:R`<p>⑴ 각 항을 적분하면 $x^4+2x^3+x^2-5x+C$</p><p>⑵ $2(x^2-1)(x+3)=2x^3+6x^2-2x-6$ 이므로 $$\int(2x^3+6x^2-2x-6)\,dx=\frac12x^4+2x^3-x^2-6x+C$$</p>`},
+{s:'s2',t:'c',n:'2',q:R`다음 부정적분을 구하시오.<br>⑴ $\displaystyle\int(x^4+3x^3-5x)\,dx-\int(x^4-3x^3-5x)\,dx$<br>⑵ $\displaystyle\int\frac{x^3}{x^2-2x+4}\,dx+\int\frac{8}{x^2-2x+4}\,dx$`,
+a:R`⑴ $\frac32x^4+C$ &nbsp; ⑵ $\frac12x^2+2x+C$`,
+sol:R`<p>⑴ 하나로 합치면 $\displaystyle\int\{(x^4+3x^3-5x)-(x^4-3x^3-5x)\}dx=\int 6x^3\,dx=\frac32x^4+C$</p><p>⑵ 하나로 합치고 $x^3+8=(x+2)(x^2-2x+4)$ 를 이용하면 $$\int\frac{x^3+8}{x^2-2x+4}\,dx=\int(x+2)\,dx=\frac12x^2+2x+C$$</p>`},
+{s:'s2',t:'c',n:'3',q:R`함수 $f(x)$에 대하여 $\displaystyle\int f(x)\,dx=4x^3-3x^2+2x+C$ (단, $C$는 적분상수)이다. 함수 $xf(x)$의 한 부정적분을 $G(x)$라 할 때, $G(2)-G(1)$의 값을 구하시오.`,
+a:R`$34$`,
+sol:R`<p>양변을 미분하면 $f(x)=12x^2-6x+2$, 따라서 $xf(x)=12x^3-6x^2+2x$</p><p>$G(x)=3x^4-2x^3+x^2+C'$ 이므로 $$G(2)-G(1)=(48-16+4)-(3-2+1)=36-2=34$$</p>`},
+{s:'s2',t:'c',n:'4',q:R`최고차항의 계수가 $1$인 삼차함수 $f(x)$에 대하여 방정식 $f'(x)=0$의 두 근이 $x=2$ 또는 $x=4$이고 $f(-1)=-10$일 때, $f(x)$를 구하시오.`,
+a:R`$f(x)=x^3-9x^2+24x+24$`,
+sol:R`<p>$f'(x)$는 최고차항의 계수가 $3$인 이차함수이므로 $f'(x)=3(x-2)(x-4)=3x^2-18x+24$</p><p>$f(x)=x^3-9x^2+24x+C$</p><p>$f(-1)=-1-9-24+C=-10$ 에서 $C=24$</p>`},
+{s:'s2',t:'c',n:'5',q:R`다항함수 $f(x)$가 다음 조건을 모두 만족시킬 때, 함수 $f(x)$를 구하시오.<div class="cond">㈎ $f'(x)=3x^2-12$<br>㈏ $f(x)$의 극댓값은 $4$이다.</div>`,
+a:R`$f(x)=x^3-12x-12$`,
+sol:R`<p>$f(x)=x^3-12x+C$</p><p>$f'(x)=3(x+2)(x-2)=0$ 에서 $x=-2$ 또는 $x=2$. $x=-2$의 좌우에서 $f'(x)$의 부호가 양에서 음으로 바뀌므로 $x=-2$에서 극대이다.</p><p>$f(-2)=-8+24+C=4$ 에서 $C=-12$</p>`},
+{s:'s2',t:'c',n:'6',q:R`다항함수 $f(x)$의 한 부정적분 $F(x)$가 모든 실수 $x$에 대하여 $F(x)=xf(x)-2x^3+x^2$을 만족시킨다. $f(1)=3$일 때, $f(2)$의 값을 구하시오.`,
+a:R`$10$`,
+sol:R`<p>양변을 미분하면 $f(x)=f(x)+xf'(x)-6x^2+2x$</p><p>$xf'(x)=6x^2-2x$ 이므로 $f'(x)=6x-2$ ($f$는 다항함수)</p><p>$f(x)=3x^2-2x+C$, $f(1)=1+C=3$ 에서 $C=2$</p><p>∴ $f(2)=12-4+2=10$</p>`},
+{s:'s2',t:'t',n:'생각',q:R`다음 조건을 만족시키는 상수함수가 아닌 두 다항함수 $f(x),\ g(x)$를 구해 보자.<div class="cond">㈎ $\frac{d}{dx}\{f(x)+g(x)\}=2x+4$<br>㈏ $\frac{d}{dx}\{f(x)g(x)\}=3x^2+8x-1$<br>㈐ $f(0)=-4,\ g(0)=1$</div>`,
+a:R`$f(x)=x^2+3x-4,\quad g(x)=x+1$`,
+sol:R`<p>㈎에서 $f(x)+g(x)=x^2+4x+C_1$. ㈐에서 $f(0)+g(0)=-3$ 이므로 $f(x)+g(x)=x^2+4x-3$</p><p>㈏에서 $f(x)g(x)=x^3+4x^2-x+C_2$. ㈐에서 $f(0)g(0)=-4$ 이므로 $$f(x)g(x)=x^3+4x^2-x-4=(x+4)(x+1)(x-1)$$</p><p>두 함수의 합이 이차식, 곱이 삼차식이므로 하나는 이차함수, 하나는 일차함수이다. $g(0)=1$, $f(0)=-4$ 를 만족시키면서 합이 $x^2+4x-3$이 되는 경우를 찾으면 $$g(x)=x+1,\quad f(x)=(x+4)(x-1)=x^2+3x-4$$ (확인: 합 $x^2+4x-3$ ✓) 다른 인수 조합은 합의 조건 ㈎를 만족시키지 않는다.</p>`},
+
+/* ===== 3. 정적분 ===== */
+{s:'s3',t:'c',n:'1',q:R`다음 정적분의 값을 구하시오.<br>⑴ $\displaystyle\int_{-1}^{3}(3x^2-2)\,dx$ &nbsp;&nbsp; ⑵ $\displaystyle\int_{0}^{2}(x-1)^2\,dx$<br>⑶ $\displaystyle\int_{-1}^{1}(2x^2-3x)\,dx+\int_{-1}^{1}(3x-5x^2)\,dx$<br>⑷ $\displaystyle\int_{-1}^{0}(x^3-3x+2)\,dx+\int_{0}^{2}(x^3-3x+2)\,dx$`,
+a:R`⑴ $20$ &nbsp; ⑵ $\frac23$ &nbsp; ⑶ $-2$ &nbsp; ⑷ $\frac{21}{4}$`,
+sol:R`<p>⑴ $\big[x^3-2x\big]_{-1}^{3}=(27-6)-(-1+2)=20$</p><p>⑵ $\displaystyle\int_0^2(x^2-2x+1)\,dx=\Big[\tfrac13x^3-x^2+x\Big]_0^2=\tfrac83-4+2=\tfrac23$</p><p>⑶ 합치면 $\displaystyle\int_{-1}^{1}(-3x^2)\,dx=\big[-x^3\big]_{-1}^{1}=-1-1=-2$</p><p>⑷ 구간을 합치면 $\displaystyle\int_{-1}^{2}(x^3-3x+2)\,dx=\Big[\tfrac14x^4-\tfrac32x^2+2x\Big]_{-1}^{2}=2-\big(-\tfrac{13}{4}\big)=\tfrac{21}{4}$</p>`},
+{s:'s3',t:'c',n:'2',q:R`임의의 실수 $x$에 대하여 $\displaystyle\int_a^x f(t)\,dt=x^2-3x+2$ 를 만족시키는 연속함수 $f(x)$와 상수 $a$의 값을 구하시오.`,
+a:R`$f(x)=2x-3$, $a=1$ 또는 $a=2$`,
+sol:R`<p>양변을 $x$에 대하여 미분하면 $f(x)=2x-3$</p><p>양변에 $x=a$를 대입하면 (좌변)$=0$ 이므로 $a^2-3a+2=0$, $(a-1)(a-2)=0$</p><p>∴ $a=1$ 또는 $a=2$</p>`},
+{s:'s3',t:'c',n:'3',q:R`다음 정적분의 값을 구하시오.<br>⑴ $\displaystyle\int_{-2}^{1}|2x-1|\,dx$ &nbsp;&nbsp; ⑵ $\displaystyle\int_{-2}^{2}|x^2-2x|\,dx$`,
+a:R`⑴ $\frac{13}{2}$ &nbsp; ⑵ $8$`,
+sol:R`<p>⑴ $2x-1=0$ 인 $x=\frac12$ 를 경계로 나누면 $$\int_{-2}^{1/2}(1-2x)\,dx+\int_{1/2}^{1}(2x-1)\,dx=\big[x-x^2\big]_{-2}^{1/2}+\big[x^2-x\big]_{1/2}^{1}=\tfrac{25}{4}+\tfrac14=\tfrac{13}{2}$$</p><p>⑵ $x^2-2x=x(x-2)$ 는 $[-2,0]$에서 $\ge0$, $[0,2]$에서 $\le0$ $$\int_{-2}^{0}(x^2-2x)\,dx+\int_{0}^{2}(2x-x^2)\,dx=\tfrac{20}{3}+\tfrac43=8$$</p>`},
+{s:'s3',t:'c',n:'4',q:R`함수 $f(x)$가 $\displaystyle f(x)=2x^3-x+\int_0^2 f(t)\,dt$ 일 때, $f(1)$의 값을 구하시오.`,
+a:R`$-5$`,
+sol:R`<p>$\displaystyle\int_0^2 f(t)\,dt=k$ (상수)라 하면 $f(x)=2x^3-x+k$</p><p>$\displaystyle k=\int_0^2(2t^3-t+k)\,dt=\Big[\tfrac12t^4-\tfrac12t^2+kt\Big]_0^2=8-2+2k=6+2k$</p><p>$k=6+2k$ 에서 $k=-6$, 즉 $f(x)=2x^3-x-6$ &nbsp;∴ $f(1)=2-1-6=-5$</p>`},
+{s:'s3',t:'c',n:'5',q:R`다항함수 $f(x)$가 모든 실수 $x$에 대하여 $f(-x)=f(x)$를 만족시키고 $\displaystyle\int_{-1}^{4}f(x)\,dx=3$, $\displaystyle\int_{1}^{4}f(x)\,dx=5$ 일 때, $\displaystyle\int_{-1}^{0}f(x)\,dx$의 값을 구하시오.`,
+a:R`$-1$`,
+sol:R`<p>$\displaystyle\int_{-1}^{1}f(x)\,dx=\int_{-1}^{4}f(x)\,dx-\int_{1}^{4}f(x)\,dx=3-5=-2$</p><p>$y=f(x)$의 그래프는 $y$축에 대하여 대칭이므로 $\displaystyle\int_{-1}^{0}f(x)\,dx=\int_{0}^{1}f(x)\,dx=\frac12\times(-2)=-1$</p>`},
+{s:'s3',t:'t',n:'생각',q:R`함수 $f(x)=4x^3-3x+2$에 대하여 $\displaystyle\lim_{x\to1}\frac{1}{x-1}\int_1^x f(t)\,dt$ 의 값을 두 학생의 방법(적분을 먼저 계산하는 방법, 미적분의 기본정리를 이용하는 방법)으로 구해 보고, 그 결과를 비교해 보자.`,
+a:R`$3$ (두 방법의 결과가 같다)`,
+sol:R`<p><b>방법 1 (적분 먼저 계산)</b> $$\int_1^x f(t)\,dt=\Big[t^4-\tfrac32t^2+2t\Big]_1^x=x^4-\tfrac32x^2+2x-\tfrac32=(x-1)\Big(x^3+x^2-\tfrac12x+\tfrac32\Big)$$ 따라서 극한값은 $1+1-\frac12+\frac32=3$</p><p><b>방법 2 (미적분의 기본정리)</b> $F(x)=\displaystyle\int_1^x f(t)\,dt$ 라 하면 $F(1)=0$ 이므로 $$\lim_{x\to1}\frac{F(x)-F(1)}{x-1}=F'(1)=f(1)=4-3+2=3$$</p><p>두 방법의 결과는 $3$으로 같으며, 방법 2는 적분을 직접 계산하지 않아 더 간단하다.</p>`},
+
+/* ===== 4. 넓이 ===== */
+{s:'s4',t:'c',n:'1',q:R`곡선 $y=x(x-3)^2$과 $x$축으로 둘러싸인 도형의 넓이를 구하시오.`,
+a:R`$\frac{27}{4}$`,
+sol:R`<p>$x$축과의 교점은 $x=0,\ x=3$ 이고 $[0,3]$에서 $y\ge0$</p><p>$$\int_0^3(x^3-6x^2+9x)\,dx=\Big[\tfrac14x^4-2x^3+\tfrac92x^2\Big]_0^3=\tfrac{81}{4}-54+\tfrac{81}{2}=\tfrac{27}{4}$$</p>`},
+{s:'s4',t:'c',n:'2',q:R`다음 도형의 넓이를 구하시오.<br>⑴ 곡선 $y=x^2-6x+4$와 직선 $y=4$로 둘러싸인 도형<br>⑵ 곡선 $y=-2x^2+3x$와 직선 $y=x$로 둘러싸인 도형`,
+a:R`⑴ $36$ &nbsp; ⑵ $\frac13$`,
+sol:R`<p>⑴ $x^2-6x+4=4$ 에서 $x=0,\ 6$. $[0,6]$에서 $4\ge x^2-6x+4$ $$\int_0^6(6x-x^2)\,dx=\Big[3x^2-\tfrac13x^3\Big]_0^6=108-72=36$$</p><p>⑵ $-2x^2+3x=x$ 에서 $x=0,\ 1$. $[0,1]$에서 $-2x^2+3x\ge x$ $$\int_0^1(2x-2x^2)\,dx=1-\tfrac23=\tfrac13$$</p>`},
+{s:'s4',t:'c',n:'3',q:R`곡선 $y=x^3-2x^2-6x+9$와 이 곡선 위의 점 $(2,\,-3)$에서의 접선으로 둘러싸인 도형의 넓이를 구하시오.`,
+a:R`$\frac{64}{3}$`,
+sol:R`<p>$y'=3x^2-4x-6$ 이므로 $x=2$에서 기울기는 $-2$, 접선은 $y=-2x+1$</p><p>(곡선)$-$(접선)$=x^3-2x^2-4x+8=(x-2)^2(x+2)$ 이므로 교점은 $x=-2,\ 2$ 이고 $[-2,2]$에서 $\ge0$</p><p>$$\int_{-2}^{2}(x^3-2x^2-4x+8)\,dx=\Big[\tfrac14x^4-\tfrac23x^3-2x^2+8x\Big]_{-2}^{2}=\tfrac{64}{3}$$</p>`},
+{s:'s4',t:'c',n:'4',q:R`곡선 $y=-x^2+4x+k$와 $x$축 및 $y$축으로 둘러싸인 두 도형의 넓이를 각각 $A,\ B$라 할 때, $A:B=1:2$이다. 상수 $k$의 값을 구하시오.<br><span class="pg">(그림: $k<0$, $A$는 $y$축과 첫 번째 교점 사이에서 $x$축 아래, $B$는 두 교점 사이에서 $x$축 위의 도형)</span>`,
+a:R`$k=-\frac83$`,
+sol:R`<p>$y=-(x-2)^2+4+k$ 이므로 $d^2=4+k$ 라 하면 $x$축과의 교점은 $x=2-d,\ 2+d$</p><p>$B=\displaystyle\int_{2-d}^{2+d}\{d^2-(x-2)^2\}dx=\tfrac43d^3$</p><p>$A=-\displaystyle\int_0^{2-d}\{d^2-(x-2)^2\}dx=-\Big[d^2x-\tfrac13(x-2)^3\Big]_0^{2-d}=\tfrac23d^3-2d^2+\tfrac83$</p><p>$B=2A$ 에서 $\tfrac43d^3=\tfrac43d^3-4d^2+\tfrac{16}{3}$, 즉 $d^2=\tfrac43$</p><p>∴ $k=d^2-4=-\tfrac83$</p>`},
+{s:'s4',t:'c',n:'5',q:R`다항함수 $f(x)$가 다음 조건을 만족시킬 때, 곡선 $y=f(x)$와 $x$축으로 둘러싸인 부분의 넓이를 구하시오.<div class="cond">㈎ $f'(x)=2x^3-4x$<br>㈏ 곡선 $y=f(x)$는 $x$축과 서로 다른 세 점에서 만난다.</div>`,
+a:R`$\frac{64}{15}$`,
+sol:R`<p>$f(x)=\tfrac12x^4-2x^2+C$ 는 $y$축 대칭이고 $x=0$에서 극대, $x=\pm\sqrt2$에서 극소</p><p>$x$축과 서로 다른 세 점에서 만나려면 극댓값이 $0$, 즉 $C=0$</p><p>$f(x)=\tfrac12x^2(x^2-4)$, 교점 $x=-2,0,2$ 이고 그 사이에서 $f(x)\le0$ $$2\int_0^2\Big(2x^2-\tfrac12x^4\Big)dx=2\Big(\tfrac{16}{3}-\tfrac{16}{5}\Big)=\tfrac{64}{15}$$</p>`},
+{s:'s4',t:'t',n:'생각',q:R`함수 $f(x)=x^2\ (x\ge0)$의 역함수를 $g(x)$라 할 때, 두 곡선 $y=f(x),\ y=g(x)$로 둘러싸인 도형의 넓이를 구해 보자.`,
+a:R`$\frac13$`,
+sol:R`<p>두 곡선은 직선 $y=x$에 대하여 대칭이고, 교점은 $y=f(x)$와 $y=x$의 교점 $(0,0),\ (1,1)$이다.</p><p>따라서 구하는 넓이는 $y=x$와 $y=x^2$ 사이 넓이의 2배이다. $$2\int_0^1(x-x^2)\,dx=2\Big(\tfrac12-\tfrac13\Big)=\tfrac13$$</p><p>(역함수 $g(x)=\sqrt x$ 를 직접 구하지 않아도 대칭성만으로 해결할 수 있다.)</p>`},
+
+/* ===== 스스로 마무리하기 ===== */
+{s:'s9',t:'m',n:'01',q:R`다항함수 $f(x)$가 $f'(x)=3x^2-2,\ f(0)=4$ 를 만족시킬 때, $f(3)$의 값은?`,c:['21','23','25','27','29'],
+a:R`③ $25$`,sol:R`<p>$f(x)=x^3-2x+C$, $f(0)=4$ 에서 $C=4$ &nbsp;∴ $f(3)=27-6+4=25$</p>`},
+{s:'s9',t:'m',n:'02',q:R`원점을 지나는 곡선 $y=f(x)$ 위의 임의의 점 $(x,\,f(x))$에서의 접선의 기울기가 $3x^2+8x$일 때, $f(-2)$의 값은?`,c:['4','5','6','7','8'],
+a:R`⑤ $8$`,sol:R`<p>$f(x)=x^3+4x^2+C$, 원점을 지나므로 $C=0$ &nbsp;∴ $f(-2)=-8+16=8$</p>`},
+{s:'s9',t:'m',n:'03',q:R`다항함수 $f(x)$의 도함수 $f'(x)$가 $f'(x)=3(x-1)(x-2)$이고, 함수 $f(x)$는 극댓값 $\frac32$를 갖는다. 함수 $f(x)$의 극솟값은?`,c:['\\frac14','\\frac12','\\frac34','1','\\frac54'],
+a:R`④ $1$`,sol:R`<p>$f(x)=x^3-\tfrac92x^2+6x+C$. 극대는 $x=1$에서: $f(1)=\tfrac52+C=\tfrac32$ 에서 $C=-1$</p><p>극솟값 $f(2)=8-18+12-1=1$</p>`},
+{s:'s9',t:'m',n:'04',q:R`다항함수 $f(x)$가 $\displaystyle f(x)=\frac{d}{dx}\int\{3f(x)-2x^3\}\,dx$ 를 만족시킬 때, $f(4)$의 값은?`,c:['61','62','63','64','65'],
+a:R`④ $64$`,sol:R`<p>우변은 $3f(x)-2x^3$ 이므로 $f(x)=3f(x)-2x^3$, 즉 $f(x)=x^3$ &nbsp;∴ $f(4)=64$</p>`},
+{s:'s9',t:'m',n:'05',q:R`다항함수 $f(x)$의 부정적분 중 하나를 $F(x)$라 할 때, 함수 $F(x)$가 다음 조건을 만족시킨다. $f(0)$의 값은?<div class="cond">㈎ $F(x)=xf(x)+x^4-2x^2$<br>㈏ $F(1)=1$</div>`,c:['-\\frac53','-\\frac43','-1','-\\frac23','-\\frac13'],
+a:R`④ $-\frac23$`,sol:R`<p>양변을 미분하면 $f(x)=f(x)+xf'(x)+4x^3-4x$, 즉 $f'(x)=-4x^2+4$</p><p>$f(x)=-\tfrac43x^3+4x+C$</p><p>㈎에 $x=1$: $F(1)=f(1)+1-2=1$ 에서 $f(1)=2$, 즉 $-\tfrac43+4+C=2$, $C=-\tfrac23$ &nbsp;∴ $f(0)=-\tfrac23$</p>`},
+{s:'s9',t:'m',n:'06',q:R`정적분 $\displaystyle\int_{-2}^{1}(3x^2+x)\,dx-\int_{2}^{1}(3x^2+x)\,dx$ 의 값은?`,c:['16','17','18','19','20'],
+a:R`① $16$`,sol:R`<p>$-\displaystyle\int_2^1=\int_1^2$ 이므로 $\displaystyle\int_{-2}^{2}(3x^2+x)\,dx=2\int_0^2 3x^2\,dx=2\times8=16$</p>`},
+{s:'s9',t:'m',n:'07',q:R`함수 $f(x)=\begin{cases}3x+2 & (x\le0)\\ 4 & (x>0)\end{cases}$ 에 대하여 $\displaystyle\int_{-1}^{1}xf(x)\,dx$ 의 값은?`,c:['1','2','3','4','5'],
+a:R`② $2$`,sol:R`<p>$\displaystyle\int_{-1}^{0}(3x^2+2x)\,dx+\int_0^1 4x\,dx=\big[x^3+x^2\big]_{-1}^{0}+\big[2x^2\big]_0^1=0+2=2$</p>`},
+{s:'s9',t:'m',n:'08',q:R`함수 $f(x)=2x^3+6x^2-5$에 대하여 $\displaystyle\lim_{x\to1}\frac{1}{x-1}\int_1^x f(t)\,dt$ 의 값은?`,c:['1','2','3','4','5'],
+a:R`③ $3$`,sol:R`<p>$F(x)=\displaystyle\int_1^x f(t)\,dt$ 라 하면 $F(1)=0$ 이므로 극한값은 $F'(1)=f(1)=2+6-5=3$</p>`},
+{s:'s9',t:'m',n:'09',q:R`다항함수 $f(x)$가 모든 실수 $x$에 대하여 $\displaystyle\int_1^x f(t)\,dt=x^3-3x^2+ax$ 를 만족시킬 때, $a+f(1)$의 값은? (단, $a$는 상수)`,c:['1','2','3','4','5'],
+a:R`① $1$`,sol:R`<p>$x=1$ 대입: $0=1-3+a$ 에서 $a=2$</p><p>미분: $f(x)=3x^2-6x+2$, $f(1)=-1$ &nbsp;∴ $a+f(1)=1$</p>`},
+{s:'s9',t:'m',n:'10',q:R`이차함수 $f(x)$는 $x=3$에서 극댓값 $6$을 갖는다. $\displaystyle\int_0^6|f'(x)|\,dx=20$ 일 때, $f(6)$의 값은?`,c:['-4','-5','-6','-7','-8'],
+a:R`① $-4$`,sol:R`<p>$f(x)=-p(x-3)^2+6\ (p>0)$ 이라 하면 $f'(x)=-2p(x-3)$</p><p>$\displaystyle\int_0^6|f'(x)|\,dx=\int_0^3 f'(x)\,dx-\int_3^6 f'(x)\,dx=\{f(3)-f(0)\}+\{f(3)-f(6)\}=9p+9p=18p=20$</p><p>$p=\tfrac{10}{9}$ 이므로 $f(6)=-\tfrac{10}{9}\times9+6=-4$</p>`},
+{s:'s9',t:'m',n:'11',q:R`실수 전체의 집합에서 연속인 함수 $f(x)$가 다음 조건을 만족시킬 때, 정적분 $\displaystyle\int_{-2}^{6}f(x)\,dx$ 의 값은?<div class="cond">㈎ 모든 실수 $x$에 대하여 $f(x+2)=f(x)+2$이다.<br>㈏ $\displaystyle\int_0^2 f(x)\,dx=-\frac23$</div>`,c:['\\frac83','\\frac{10}3','4','\\frac{14}3','\\frac{16}3'],
+a:R`⑤ $\frac{16}{3}$`,sol:R`<p>㈎에 의해 $y=f(x)$의 그래프를 $x$축 방향으로 $2$만큼 옮기면 $y$값이 $2$ 증가하므로 $$\int_{2k}^{2k+2}f(x)\,dx=\int_0^2 f(x)\,dx+2k\times2=-\tfrac23+4k$$</p><p>$k=-1,0,1,2$ 를 더하면 $4\times\big(-\tfrac23\big)+4(-1+0+1+2)=-\tfrac83+8=\tfrac{16}{3}$</p>`},
+{s:'s9',t:'m',n:'12',q:R`다항함수 $f(x)$가 모든 실수 $x$에 대하여 $f(-x)=-f(x)$를 만족시킨다. $\displaystyle\int_{-2}^{2}(x+2)f'(x)\,dx=24$ 일 때, $f(2)$의 값은?`,c:['5','6','7','8','9'],
+a:R`② $6$`,sol:R`<p>$f(x)$가 홀함수이면 $f'(x)$는 짝함수, $xf'(x)$는 홀함수이므로 $\displaystyle\int_{-2}^{2}xf'(x)\,dx=0$</p><p>$\displaystyle 2\int_{-2}^{2}f'(x)\,dx=2\{f(2)-f(-2)\}=4f(2)=24$ &nbsp;∴ $f(2)=6$</p>`},
+{s:'s9',t:'m',n:'13',q:R`모든 실수 $x$에 대하여 함수 $f(x)$가 $\displaystyle\int_0^x(x-t)f(t)\,dt=\frac34x^4-5x^2$ 을 만족시킬 때, $f(x)$의 최솟값은?`,c:['-10','-8','-6','-4','-2'],
+a:R`① $-10$`,sol:R`<p>좌변 $=x\displaystyle\int_0^x f(t)\,dt-\int_0^x tf(t)\,dt$</p><p>미분: $\displaystyle\int_0^x f(t)\,dt+xf(x)-xf(x)=3x^3-10x$, 즉 $\displaystyle\int_0^x f(t)\,dt=3x^3-10x$</p><p>다시 미분: $f(x)=9x^2-10$ 이므로 최솟값은 $x=0$일 때 $-10$</p>`},
+{s:'s9',t:'m',n:'14',q:R`실수 전체의 집합에서 미분가능한 함수 $f(x)$가 다음 조건을 만족시킬 때, $\displaystyle\int_{-2}^{2}f(x)\,dx$ 의 최댓값은?<div class="cond">㈎ $-1\le x\le0$에서 $f(x)=x^2+2x$이다.<br>㈏ 모든 실수 $x$에 대하여 $0\le f'(x)\le2$이다.</div>`,c:['2','\\frac73','\\frac83','3','\\frac{10}3'],
+a:R`② $\frac73$`,sol:R`<p>$f(-1)=-1,\ f(0)=0$</p><p>$[0,2]$: $f(x)=f(0)+\int_0^x f'\le 2x$ 이므로 $f(x)=2x$일 때 최대, 적분값 $4$ ($f'(0)=2$와도 일치)</p><p>$[-2,-1]$: $f(x)=f(-1)-\int_x^{-1}f'\le-1$ 이므로 $f(x)=-1$일 때 최대, 적분값 $-1$ ($f'(-1)=0$과도 일치)</p><p>$[-1,0]$: $\displaystyle\int_{-1}^{0}(x^2+2x)\,dx=-\tfrac23$</p><p>최댓값 $=-1-\tfrac23+4=\tfrac73$</p>`},
+{s:'s9',t:'m',n:'15',q:R`곡선 $y=x^3(x-1)$과 $x$축으로 둘러싸인 도형의 넓이는?`,c:['\\frac1{20}','\\frac1{10}','\\frac3{20}','\\frac15','\\frac14'],
+a:R`① $\frac1{20}$`,sol:R`<p>교점 $x=0,1$, $[0,1]$에서 $y\le0$ &nbsp; $\displaystyle\int_0^1(x^3-x^4)\,dx=\tfrac14-\tfrac15=\tfrac1{20}$</p>`},
+{s:'s9',t:'m',n:'16',q:R`두 곡선 $y=x^3-x^2+1,\ y=x^2+1$로 둘러싸인 도형의 넓이는?`,c:['\\frac13','\\frac23','1','\\frac43','\\frac53'],
+a:R`④ $\frac43$`,sol:R`<p>$x^3-2x^2=0$ 에서 $x=0,2$, $[0,2]$에서 $x^2+1\ge x^3-x^2+1$</p><p>$\displaystyle\int_0^2(2x^2-x^3)\,dx=\tfrac{16}{3}-4=\tfrac43$</p>`},
+{s:'s9',t:'m',n:'17',q:R`함수 $f(x)=x^3-2x^2+2x$의 역함수를 $g(x)$라 할 때, 두 곡선 $y=f(x),\ y=g(x)$로 둘러싸인 도형의 넓이는?`,c:['\\frac18','\\frac16','\\frac14','\\frac12','1'],
+a:R`② $\frac16$`,sol:R`<p>$f'(x)=3x^2-4x+2>0$ 이므로 $f$는 증가함수이고, 두 곡선의 교점은 $y=f(x)$와 $y=x$의 교점이다.</p><p>$x^3-2x^2+x=x(x-1)^2=0$ 에서 $x=0,1$, $[0,1]$에서 $f(x)\ge x$</p><p>$\displaystyle 2\int_0^1(x^3-2x^2+x)\,dx=2\Big(\tfrac14-\tfrac23+\tfrac12\Big)=\tfrac16$</p>`},
+{s:'s9',t:'m',n:'18',q:R`모든 실수 $x$에 대하여 함수 $f(x)$는 다음 조건을 만족시킬 때, 곡선 $y=f(x)\ (0\le x\le6)$와 $x$축으로 둘러싸인 도형의 넓이는?<div class="cond">㈎ $f(x+2)=f(x)$<br>㈏ $f(x)=\begin{cases}-x^2+2x & (0\le x<1)\\ (x-2)^2 & (1\le x\le2)\end{cases}$</div>`,c:['2','\\frac52','3','\\frac72','4'],
+a:R`③ $3$`,sol:R`<p>한 주기 $[0,2]$에서 $f(x)\ge0$ 이고 $$\int_0^1(-x^2+2x)\,dx+\int_1^2(x-2)^2\,dx=\tfrac23+\tfrac13=1$$</p><p>$[0,6]$은 주기 3개이므로 넓이는 $3$</p>`},
+{s:'s9',t:'m',n:'22',q:R`<span class="pg">[서술형]</span> 다항함수 $f(x)$가 $\displaystyle f(x)=3x^2+2\int_0^1 f(t)\,dt$ 를 만족시킬 때, $f(3)$의 값을 구하시오.`,
+a:R`$25$`,sol:R`<p>$\displaystyle\int_0^1 f(t)\,dt=k$ 라 하면 $f(x)=3x^2+2k$</p><p>$\displaystyle k=\int_0^1(3t^2+2k)\,dt=1+2k$ 에서 $k=-1$</p><p>$f(x)=3x^2-2$ &nbsp;∴ $f(3)=25$</p>`},
+{s:'s9',t:'m',n:'23',q:R`<span class="pg">[서술형]</span> 곡선 $y=x^2-2x$와 직선 $y=ax$로 둘러싸인 도형의 넓이가 $36$일 때, 양수 $a$의 값을 구하시오.`,
+a:R`$a=4$`,sol:R`<p>$x^2-2x=ax$ 에서 $x=0,\ a+2$, 그 사이에서 $ax\ge x^2-2x$</p><p>$\displaystyle\int_0^{a+2}\{(a+2)x-x^2\}dx=\frac{(a+2)^3}{6}=36$</p><p>$(a+2)^3=216$, $a+2=6$ &nbsp;∴ $a=4$</p>`},
+{s:'s9',t:'m',n:'24',q:R`<span class="pg">[서술형]</span> 최고차항의 계수가 $1$인 삼차함수 $f(x)$와 양수 $a$에 대하여 $f(-2)=f(0)=f(a)$, $f'(a)=15$이다. 함수 $g(x)=f(x)-f(0)$이라 할 때, 곡선 $y=g(x)$와 $x$축으로 둘러싸인 도형의 넓이를 구하시오.`,
+a:R`$\frac{253}{12}$`,sol:R`<p>$g(-2)=g(0)=g(a)=0$ 이고 최고차항의 계수가 $1$이므로 $g(x)=x(x+2)(x-a)$</p><p>$g'(x)=f'(x)$, $g'(a)=a(a+2)=15$ 에서 $a=3$ ($a>0$)</p><p>$g(x)=x^3-x^2-6x$, $[-2,0]$에서 $g\ge0$, $[0,3]$에서 $g\le0$</p><p>$\displaystyle\int_{-2}^{0}g\,dx=\tfrac{16}{3},\quad -\int_0^3 g\,dx=\tfrac{63}{4}$ &nbsp;∴ 넓이 $=\tfrac{16}{3}+\tfrac{63}{4}=\tfrac{253}{12}$</p>`}
+];
+const P=[...PD,...PS];
+/* 난이도: 교과서 문항 번호 아래 색칠된 칸 수 (생각 넓히기는 표시 없음) */
+const D={'d1-1':1,'d1-2':1,'d1-3':2,'d1-4':2,'d1-5':2,'d1-6':3,'d2-1':1,'d2-2':1,'d2-3':2,'d2-4':2,'d2-5':2,'d2-6':2,'d3-1':1,'d3-2':2,'d3-3':2,'d3-4':3,'d3-5':3,'d4-1':1,'d4-2':1,'d4-3':2,'d4-4':3,'d4-5':3,'d5-1':1,'d5-2':1,'d5-3':1,'d5-4':2,'d5-5':2,'d5-6':3,'d6-1':1,'d6-2':1,'d6-3':2,'d6-4':2,'d6-5':3,'d7-1':1,'d7-2':1,'d7-3':2,'d7-4':2,'d7-5':2,'d7-6':2,'d8-1':1,'d8-2':1,'d8-3':2,'d8-4':2,'d8-5':3,
+'d9-01':1,'d9-02':1,'d9-03':2,'d9-04':2,'d9-05':2,'d9-06':1,'d9-07':2,'d9-08':2,'d9-09':2,'d9-10':2,'d9-11':2,'d9-12':2,'d9-13':2,'d9-14':2,'d9-15':3,'d9-16':2,'d9-17':2,'d9-18':3,'d9-19':2,'d9-20':1,'d9-21':2,'d9-22':2,'d9-23':2,'d9-24':3,'d9-25':3,
+'s1-1':1,'s1-2':1,'s1-3':1,'s1-4':2,'s1-5':3,'s1-6':2,'s2-1':1,'s2-2':1,'s2-3':2,'s2-4':3,'s2-5':2,'s2-6':3,'s3-1':1,'s3-2':1,'s3-3':2,'s3-4':2,'s3-5':3,'s4-1':1,'s4-2':1,'s4-3':2,'s4-4':2,'s4-5':3,
+'s9-01':1,'s9-02':1,'s9-03':2,'s9-04':2,'s9-05':2,'s9-06':1,'s9-07':2,'s9-08':2,'s9-09':2,'s9-10':2,'s9-11':3,'s9-12':2,'s9-13':3,'s9-14':3,'s9-15':2,'s9-16':2,'s9-17':2,'s9-18':3,'s9-22':2,'s9-23':2,'s9-24':3};
+/* 객관식 정답 번호(0부터) */
+const CI={'s9-01':2,'s9-02':4,'s9-03':3,'s9-04':3,'s9-05':3,'s9-06':0,'s9-07':1,'s9-08':2,'s9-09':0,'s9-10':0,'s9-11':4,'s9-12':1,'s9-13':0,'s9-14':1,'s9-15':0,'s9-16':3,'s9-17':1,'s9-18':2,'d9-01':2,'d9-02':4,'d9-03':4,'d9-04':3,'d9-05':4,'d9-06':3,'d9-07':0,'d9-08':2,'d9-09':0,'d9-10':2,'d9-11':2,'d9-12':3,'d9-13':3,'d9-14':2,'d9-15':0,'d9-16':2,'d9-17':3,'d9-18':0,'d9-19':2,'d9-20':0,'d9-21':2};
+/* 단답형 자동 채점용 정답 */
+const KEY={'d1-6':['4'],'d2-3':['12'],'d2-4':['10'],'d2-5':['2'],'d2-6':['14'],'d2-생각':['20'],'d3-2':['x+1/4','x+0.25'],'d3-3':['-2x+1'],'d3-4':['11x-16'],'d3-5':['-1/2x+7/8','-x/2+7/8'],'d4-3':['2'],'d4-4':['-9'],'d4-생각':['12'],'d5-2':['-11'],'d5-5':['-16'],'d5-6':['4'],'d6-2':['13'],'d6-3':['20'],'d6-4':['9'],'d6-5':['10/3','10/3cm'],'d7-2':['45'],'d7-3':['12'],'d7-4':['2'],'d7-5':['49'],'d7-6':['-2'],'d9-22':['108'],'d9-23':['-5'],'d9-24':['2'],'d9-25':['-2'],'s1-3':['1'],'s1-4':['√7'],'s1-5':['17'],'s1-6':['15'],'s2-3':['34'],'s2-6':['10'],'s3-4':['-5'],'s3-5':['-1'],'s3-생각':['3'],'s4-1':['27/4','6.75'],'s4-3':['64/3'],'s4-4':['-8/3'],'s4-5':['64/15'],'s4-생각':['1/3'],'s9-22':['25'],'s9-23':['4'],'s9-24':['253/12']};
+const DL=['','기본','보통','어려움'];
+const PG={d1:59,d2:67,d3:72,d4:77,d5:86,d6:92,d7:98,d8:103,s1:119,s2:124,s3:134,s4:141};
+const isM=p=>p.s[1]==='9';
+const big=k=>k[0];
+const key=p=>p.s+'-'+p.n;
+const pg=p=>{if(!isM(p))return PG[p.s]+'쪽';const n=+p.n;return p.s==='s9'?(n<=6?'149쪽':n<=11?'150쪽':n<=16?'151쪽':n<=18?'152쪽':'153쪽'):(n<=6?'105쪽':n<=12?'106쪽':n<=16?'107쪽':n<=21?'108쪽':'109쪽')};
+const lab=p=>p.n==='생각'?'<span class="num th">수학으로 생각 넓히기</span>':`<span class="num">${isM(p)?p.n:p.n+'번'}</span>`;
+const dif=p=>D[key(p)]?`<span class="dif" data-d="${D[key(p)]}" title="난이도 ${DL[D[key(p)]]}"><i></i><i></i><i></i></span><span class="dlab">${DL[D[key(p)]]}</span>`:'';
+const chs=p=>p.c?`<ol class="ch">${p.c.map((c,i)=>`<li>${'①②③④⑤'[i]} $${c}$</li>`).join('')}</ol>`:'';
+const math=el=>{if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let B='d',view='d1',done={},ex=null,timer=null;const LAST={d:'d1',s:'s1'};
+try{done=JSON.parse(localStorage.getItem('int-done2')||'{}');view=localStorage.getItem('int-view')||'d1'}catch(e){}
+if(!SEC[view])view='d1';B=big(view);LAST[B]=view;
+const save=()=>{try{localStorage.setItem('int-done2',JSON.stringify(done));localStorage.setItem('int-view',view==='exam'?LAST[B]:view)}catch(e){}};
+const M=document.getElementById('main'),U=document.getElementById('units'),EB=document.getElementById('examBtn');
+function side(){
+  document.getElementById('bigs').innerHTML=Object.entries(BIG).map(([k,v])=>`<button data-big="${k}" aria-current="${B===k}">${v.name}</button>`).join('');
+  document.getElementById('lname').textContent=BIG[B].name;document.getElementById('lsub').textContent=BIG[B].sub;
+  U.innerHTML=Object.entries(SEC).filter(([k])=>big(k)===B).map(([k,v])=>`<li><button data-u="${k}" aria-current="${view===k}">${v}<small>${P.filter(p=>p.s===k).length}문항</small></button></li>`).join('');
+  EB.setAttribute('aria-current',view==='exam');
+  const BP=P.filter(p=>big(p.s)===B),n=BP.filter(p=>done[key(p)]).length;
+  document.getElementById('prog').textContent=`풀었어요 ${n} / ${BP.length}`;
+  document.getElementById('bar').style.width=(n/BP.length*100)+'%';
+}
+const PIC=`<svg class="pic" viewBox="0 0 300 150" aria-hidden="true"><path class="area" d="M70 132V92C105 50 150 38 185 50C210 60 225 78 240 84V132Z"/><path d="M30 120C60 100 85 64 115 52C150 36 180 38 205 56C230 74 250 92 285 98" fill="none" stroke="var(--teal)" stroke-width="4" stroke-linecap="round"/><path d="M18 132H292M26 144V12" stroke="var(--ink)" stroke-width="2" opacity=".6"/><circle cx="70" cy="132" r="5" fill="var(--red)"/><circle cx="240" cy="132" r="5" fill="var(--red)"/><text x="140" y="112" fill="var(--teal)" font-size="26" font-family="Jua">S</text></svg>`;
+const IDX={};
+function nav(n,i,st){
+  const dots=Array.from({length:n},(_,j)=>{const c=st(j);return `<button data-go="${j}" aria-current="${j===i}" class="${c}" aria-label="${j+1}번 문제">${j+1}</button>`}).join('');
+  return {dots:`<div class="dots" role="tablist">${dots}</div>`,
+  arrows:`<div class="pager"><button class="arr" data-go="prev" ${i===0?'disabled':''} aria-label="이전 문제">◀ 이전</button><span class="cnt"><b>${i+1}</b> / ${n}</span><button class="arr" data-go="next" ${i===n-1?'disabled':''} aria-label="다음 문제">다음 ▶</button></div>`};
+}
+function study(){
+  const f=P.filter(p=>p.s===view);let i=Math.min(IDX[view]||0,f.length-1);IDX[view]=i;
+  const p=f[i],k=key(p),nv=nav(f.length,i,j=>done[key(f[j])]?'ok':'');
+  M.innerHTML=`<div class="head"><div><h1>${SEC[view]}</h1><p>${isM({s:view})?BIG[B].m:'스스로 확인하기와 수학으로 생각 넓히기 문제'} · ${f.length}문항</p></div>${PIC}</div>${nv.dots}
+  <article class="card slide" data-k="${k}"><div class="top">${lab(p)}${dif(p)}<span class="pg">${pg(p)}</span><label class="done"><input type="checkbox" data-done="${k}" ${done[k]?'checked':''}>풀었어요</label></div>
+  <div class="q">${p.q}${chs(p)}</div>
+  <div class="acts"><button data-show="ans" aria-expanded="false">정답 보기</button><button data-show="sol" aria-expanded="false">풀이 보기</button></div>
+  <div class="ans"><b>정답</b>${p.a}</div><div class="sol">${p.sol}</div></article>${nv.arrows}<p class="hint">키보드 ← → 방향키로도 넘길 수 있어요</p>`;
+  math(M);
+}
+/* ----- 시험 ----- */
+function setup(){
+  M.innerHTML=`<div class="head"><div><h1>${BIG[B].name} 랜덤 시험</h1><p>고른 단원에서 문제 10개가 무작위로 나옵니다. 객관식과 한 값으로 답하는 문제는 자동 채점, 식이나 여러 답을 쓰는 문제는 정답을 보고 스스로 채점해요.</p></div>${PIC}</div>
+  <div class="setup"><h2>시험 범위</h2><div class="opts">${Object.entries(SEC).filter(([k])=>big(k)===B).map(([k,v])=>`<label><input type="checkbox" value="${k}" checked>${v}</label>`).join('')}</div>
+  <h2 style="margin-top:18px">난이도</h2><div class="opts">${[1,2,3].map(d=>`<label><input type="checkbox" name="d" value="${d}" checked><span class="dif" data-d="${d}"><i></i><i></i><i></i></span>${DL[d]}</label>`).join('')}<label><input type="checkbox" name="d" value="0" checked>생각 넓히기</label></div>
+  <button class="big red" id="start">시험 시작!</button><p class="note" id="warn"></p></div>`;
+}
+function start(){
+  const us=[...M.querySelectorAll('.opts input:not([name])')].filter(i=>i.checked).map(i=>i.value);
+  const ds=[...M.querySelectorAll('input[name=d]')].filter(i=>i.checked).map(i=>+i.value);
+  const pool=P.filter(p=>us.includes(p.s)&&ds.includes(D[key(p)]||0));
+  if(pool.length<1){document.getElementById('warn').textContent='범위나 난이도를 하나 이상 골라 주세요.';return}
+  const a=pool.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  ex={qs:a.slice(0,10),ans:{},self:{},t0:Date.now(),sub:false,i:0};
+  examView();
+  clearInterval(timer);timer=setInterval(tick,1000);
+}
+const mmss=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function tick(){const t=document.getElementById('tm');if(t&&ex&&!ex.sub)t.textContent='⏱ '+mmss(Date.now()-ex.t0)}
+const norm=s=>String(s||'').trim().toLowerCase().replace(/[−–—]/g,'-').replace(/\s+/g,'').replace(/^[a-z](\([a-z]\))?=/,'').replace(/(root|sqrt|루트)/g,'√').replace(/[()]/g,'').replace(/m$/,'');
+function auto(p,i){
+  const k=key(p),v=ex.ans[i];
+  if(p.c)return v===undefined?false:v===CI[key(p)];
+  if(KEY[k])return KEY[k].some(x=>norm(x)===norm(v));
+  return null;
+}
+function result(p,i){const a=auto(p,i);if(a===true)return true;return ex.self[i]===true}
+function examView(){
+  const n=ex.qs.length;
+  let html=`<div class="exbar"><span class="t">${ex.sub?'채점 결과':'시험 중'} · ${n}문제</span><span class="tm" id="tm">⏱ ${mmss((ex.sub?ex.t1:Date.now())-ex.t0)}</span>${ex.sub?'<button class="big" id="again">새 시험</button>':'<button class="big red" id="submit">제출하기</button>'}</div>`;
+  if(ex.sub){
+    const sc=ex.qs.filter((p,i)=>result(p,i)).length,need=ex.qs.some((p,i)=>auto(p,i)!==true&&!p.c&&ex.self[i]===undefined);
+    html+=`<div class="score"><div class="ring" style="--p:${sc/n*100}"><b>${sc}/${n}</b></div><div><h2>${sc===n?'만점이에요!':sc>=n*.7?'잘했어요!':'조금 더 힘내요!'}</h2><p>걸린 시간 ${mmss(ex.t1-ex.t0)} · 점수 ${Math.round(sc/n*100)}점</p>${need?'<p style="color:var(--red)">자동 채점이 안 된 문제는 정답과 비교해 맞음/틀림을 눌러 주세요.</p>':''}</div></div>`;
+  }
+  const ci=ex.i||0;
+  const nv=nav(n,ci,j=>{if(!ex.sub)return (ex.ans[j]!==undefined&&ex.ans[j]!=='')?'ok':'';const a=auto(ex.qs[j],j);if(!ex.qs[j].c&&a!==true&&ex.self[j]===undefined)return 'wait';return result(ex.qs[j],j)?'o':'x'});
+  html+=nv.dots+[ex.qs[ci]].map((p,_)=>{const i=ci;
+    const k=key(p),v=ex.ans[i];let body='',mark='';
+    if(p.c){body=`<div class="opick">${p.c.map((c,j)=>{let cls='';if(ex.sub){if(j===CI[key(p)])cls='right';else if(j===v)cls='wrong'}return `<button data-pick="${i}:${j}" aria-pressed="${v===j}" class="${cls}" ${ex.sub?'disabled':''}>${'①②③④⑤'[j]} $${c}$</button>`}).join('')}</div>`}
+    else body=`<div class="inp"><input data-in="${i}" value="${esc(v||'')}" placeholder="답을 입력하세요" ${ex.sub?'disabled':''} autocomplete="off"><small>${KEY[k]?'한 값으로 답해요 (예: -8/3, √7)':'식이나 여러 답은 적어 두고, 제출 후 정답과 비교해 스스로 채점해요'}</small></div>`;
+    if(ex.sub){
+      const a=auto(p,i);
+      if(a!==true&&!p.c)body+=`<div class="self">${a===false?'자동 채점: 틀림 · 같은 답을 다르게 썼다면':'스스로 채점'} <button data-self="${i}:1" aria-pressed="${ex.self[i]===true}">맞음</button><button data-self="${i}:0" aria-pressed="${ex.self[i]===false}">틀림</button></div>`;
+      const r=result(p,i),pending=!p.c&&a!==true&&ex.self[i]===undefined;
+      if(!pending)mark=`<span class="stamp ${r?'o':'x'}">${r?'O':'X'}</span>`;
+      body+=`<div class="ans show"><b>정답</b>${p.a}</div><div class="acts"><button data-show="sol" aria-expanded="false">풀이 보기</button></div><div class="sol">${p.sol}</div>`;
+    }
+    return `<article class="card slide">${mark}<div class="top"><span class="num">${i+1}번</span>${dif(p)}<span class="pg">${SEC[p.s]} ${p.n==='생각'?'생각 넓히기':p.n+(isM(p)?'':'번')}</span></div><div class="q">${p.q}${p.c?'':chs(p)}</div>${body}</article>`;
+  }).join('')+nv.arrows+(!ex.sub&&ci===n-1?'<p class="hint">마지막 문제예요. 위의 제출하기를 눌러 채점하세요.</p>':'<p class="hint">키보드 ← → 방향키로도 넘길 수 있어요</p>');
+  M.innerHTML=html;math(M);
+}
+function go(v){view=v;if(v!=='exam'){B=big(v);LAST[B]=v}save();clearInterval(timer);if(v==='exam'){ex=null;setup()}else study();side();window.scrollTo(0,0)}
+document.getElementById('bigs').addEventListener('click',e=>{const b=e.target.closest('[data-big]');if(b&&(b.dataset.big!==B||view==='exam')){B=b.dataset.big;go(LAST[B])}});
+U.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)go(b.dataset.u)});
+EB.addEventListener('click',()=>go('exam'));
+M.addEventListener('click',e=>{
+  const t=e.target;
+  const sh=t.closest('button[data-show]');if(sh){const box=sh.closest('.card').querySelector('.'+sh.dataset.show);const on=!box.classList.contains('show');box.classList.toggle('show',on);sh.setAttribute('aria-expanded',on);return}
+  if(t.closest('#openAll')){const b=t.closest('#openAll'),open=b.textContent==='모두 펼치기';M.querySelectorAll('.ans,.sol').forEach(x=>x.classList.toggle('show',open));M.querySelectorAll('[data-show]').forEach(x=>x.setAttribute('aria-expanded',open));b.textContent=open?'모두 접기':'모두 펼치기';return}
+  const g=t.closest('[data-go]');if(g&&!g.disabled){move(g.dataset.go);return}
+  if(t.closest('#start')){start();return}
+  if(t.closest('#again')){ex=null;setup();window.scrollTo(0,0);return}
+  if(t.closest('#submit')){
+    const left=ex.qs.filter((p,i)=>ex.ans[i]===undefined||ex.ans[i]==='').length;
+    const b=t.closest('#submit');
+    if(left&&!b.dataset.ok){b.dataset.ok=1;b.textContent=`${left}문제 비었어요. 그래도 제출`;return}
+    ex.sub=true;ex.i=0;ex.t1=Date.now();clearInterval(timer);examView();window.scrollTo(0,0);return}
+  const pk=t.closest('[data-pick]');if(pk&&!ex.sub){const[i,j]=pk.dataset.pick.split(':').map(Number);ex.ans[i]=j;pk.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===pk));return}
+  const sf=t.closest('[data-self]');if(sf){const[i,v]=sf.dataset.self.split(':').map(Number);ex.self[i]=v===1;const y=window.scrollY;examView();window.scrollTo(0,y)}
+});
+M.addEventListener('input',e=>{const i=e.target.dataset.in;if(i!==undefined&&ex)ex.ans[+i]=e.target.value});
+M.addEventListener('change',e=>{const c=e.target.closest('[data-done]');if(!c)return;if(c.checked)done[c.dataset.done]=1;else delete done[c.dataset.done];save();side()});
+function move(d){
+  if(view==='exam'){if(!ex)return;const n=ex.qs.length;ex.i=d==='prev'?Math.max(0,ex.i-1):d==='next'?Math.min(n-1,ex.i+1):+d;examView()}
+  else{const n=P.filter(p=>p.s===view).length,i=IDX[view]||0;IDX[view]=d==='prev'?Math.max(0,i-1):d==='next'?Math.min(n-1,i+1):+d;study()}
+  const c=M.querySelector('.dots [aria-current=true]');if(c)c.scrollIntoView({block:'nearest',inline:'center'});
+  const sl=M.querySelector('.slide');if(sl&&sl.getBoundingClientRect().top<0)sl.scrollIntoView({block:'start'});
+}
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft')move('prev');else if(e.key==='ArrowRight')move('next')});
+go(view);
+}
+</script>
+</body>
+</html>
